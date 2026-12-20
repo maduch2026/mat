@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тіла обертання — Підготовка до КР (11 клас, Істер)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f0fdfa 100%);
+      min-height: 100vh;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      color: white;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+    .math-font {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-style: italic;
+    }
+    .draggable-card {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .draggable-card:active {
+      transform: scale(0.97);
+    }
+    .draggable-card.selected-card {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+      transform: translateY(-2px);
+    }
+    .drop-zone {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .drop-zone.drag-over {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+  <!-- Повідомлення-тост (замість alert) -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-5 py-3 shadow-xl text-sm font-medium transition-all"></div>
+
+  <!-- Верхня панель -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- Іконка геометрії -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="6" rx="7" ry="3"></ellipse>
+            <path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Тіла обертання <span class="text-indigo-600">• 11 клас</span></h1>
+          <p class="text-xs text-slate-500">Підготовка до КР за програмою О. С. Істера (площі поверхонь без об'ємів)</p>
+        </div>
+      </div>
+
+      <!-- Панель прогресу -->
+      <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-slate-600">Тренажер:</span>
+          <strong id="header-trainer-score" class="text-slate-900">0/0</strong>
+        </div>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          <span class="text-slate-600">Drag & Drop:</span>
+          <strong id="header-dnd-score" class="text-slate-900">0%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Навігація по вкладках -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 overflow-x-auto">
+      <nav class="flex gap-2 min-w-max">
+        <button onclick="switchTab('trainer')" id="tab-trainer" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>🧮</span> 1. Тренажер задач
+        </button>
+        <button onclick="switchTab('nets')" id="tab-nets" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>📐</span> 2. Симулятор розгорток
+        </button>
+        <button onclick="switchTab('dnd')" id="tab-dnd" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>🧩</span> 3. Вправа Drag & Drop
+        </button>
+        <button onclick="switchTab('cheat')" id="tab-cheat" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>📘</span> Шпаргалка формул
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6">
+
+    <!-- ==================== МОДУЛЬ 1: ТРЕНАЖЕР ==================== -->
+    <section id="section-trainer" class="fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Тренажер знаходження невідомих елементів</h2>
+          <p class="text-sm text-slate-600">Обчисліть невідомий елемент або площу. Формули об'ємів не використовуються.</p>
+        </div>
+        <!-- Фільтр тіл -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setTrainerFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm">Усі тіла</button>
+          <button onclick="setTrainerFilter('cylinder')" data-filter="cylinder" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Циліндр</button>
+          <button onclick="setTrainerFilter('cone')" data-filter="cone" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Конус</button>
+          <button onclick="setTrainerFilter('frustum')" data-filter="frustum" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Зрізаний конус</button>
+          <button onclick="setTrainerFilter('sphere')" data-filter="sphere" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Сфера / Куля</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Динамічний SVG малюнок -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-col items-center justify-center">
+          <div id="trainer-badge" class="self-start mb-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">Циліндр</div>
+          <div class="w-full aspect-square max-w-[300px] flex items-center justify-center" id="trainer-svg-container">
+            <!-- SVG генерується JS -->
+          </div>
+          <p class="text-xs text-slate-400 mt-2 text-center">Рисунок схематичний. Невідомий елемент позначено знаком «?»</p>
+        </div>
+
+        <!-- Умова задачі та перевірка -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+              <span id="trainer-task-id" class="font-medium">Задача #1</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 font-semibold" id="trainer-difficulty">Рівень: базовий</span>
+            </div>
+
+            <div id="trainer-question" class="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed mb-5">
+              <!-- Текст умови -->
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5">
+              <label for="trainer-answer-input" class="block text-sm font-medium text-slate-700 mb-2">Ваша відповідь:</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1 flex items-center">
+                  <input type="number" step="any" id="trainer-answer-input" placeholder="Введіть число..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-base font-semibold bg-white">
+                  <span id="trainer-unit-label" class="ml-2 text-base font-bold text-indigo-700 whitespace-nowrap"></span>
+                </div>
+                <button onclick="checkTrainerAnswer()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white font-semibold shadow-md hover:opacity-95 active:scale-[0.98] transition whitespace-nowrap">
+                  Перевірити
+                </button>
+              </div>
+              <p id="trainer-format-hint" class="text-xs text-slate-500 mt-2">💡 Введіть лише числове значення.</p>
+            </div>
+
+            <!-- Результат перевірки -->
+            <div id="trainer-feedback" class="hidden rounded-2xl p-4 mb-4 text-sm font-medium"></div>
+
+            <!-- Покрокове розв'язання -->
+            <div id="trainer-solution" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-100 p-4 mb-4 text-sm text-slate-800 leading-relaxed">
+              <h4 class="font-bold text-indigo-900 mb-2">Покрокове розв'язання:</h4>
+              <div id="trainer-solution-steps" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <button onclick="toggleSolution()" id="btn-show-solution" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+              Показати розв'язання
+            </button>
+            <button onclick="generateNewTask()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow transition flex items-center gap-2">
+              <span>Наступна задача</span> <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== МОДУЛЬ 2: СИМУЛЯТОР РОЗГОРТОК ==================== -->
+    <section id="section-nets" class="hidden fade-in">
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-slate-900">Симулятор розгорток тіл обертання</h2>
+        <p class="text-sm text-slate-600">Змінюйте розміри тіла та рухайте повзунок розгортання, щоб побачити, як утворюється площа поверхні.</p>
+      </div>
+
+      <!-- Вибір тіла -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button onclick="selectNetSolid('cylinder')" id="net-btn-cylinder" class="net-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm">Циліндр</button>
+        <button onclick="selectNetSolid('cone')" id="net-btn-cone" class="net-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Конус</button>
+        <button onclick="selectNetSolid('frustum')" id="net-btn-frustum" class="net-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Зрізаний конус</button>
+        <button onclick="selectNetSolid('sphere')" id="net-btn-sphere" class="net-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Сфера / Куля</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Полотно візуалізації -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span id="net-canvas-title" class="font-bold text-slate-800">Циліндр та його розгортка</span>
+            <span id="net-progress-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700">Розгорнуто: 100%</span>
+          </div>
+
+          <div class="w-full h-[360px] sm:h-[400px] bg-slate-50/70 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden p-2" id="net-svg-wrapper">
+            <!-- SVG рендериться JS -->
+          </div>
+
+          <!-- Головний повзунок Розгорнути / Згорнути -->
+          <div id="net-unfold-control" class="mt-4 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4">
+            <div class="flex justify-between text-sm font-semibold text-indigo-900 mb-2">
+              <span>Згорнути (3D)</span>
+              <span id="unfold-percent-text">100%</span>
+              <span>Розгорнути (2D)</span>
+            </div>
+            <input type="range" id="slider-unfold" min="0" max="100" value="100" oninput="updateNetSimulation()" class="w-full h-2.5 bg-indigo-200 rounded-lg cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Параметри та живі розрахунки -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">⚙️ Параметри тіла</h3>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium text-slate-700">Радіус основи <span class="math-font font-bold">R</span></span>
+                  <span class="font-bold text-indigo-600"><span id="val-R">4</span> см</span>
+                </div>
+                <input type="range" id="slider-R" min="2" max="10" step="1" value="4" oninput="updateNetSimulation()" class="w-full">
+              </div>
+
+              <div id="control-r" class="hidden">
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium text-slate-700">Менший радіус <span class="math-font font-bold">r</span></span>
+                  <span class="font-bold text-indigo-600"><span id="val-r">2</span> см</span>
+                </div>
+                <input type="range" id="slider-r" min="1" max="8" step="1" value="2" oninput="updateNetSimulation()" class="w-full">
+              </div>
+
+              <div id="control-H">
+                <div class="flex justify-between text-sm mb-1">
+                  <span id="label-H-or-L" class="font-medium text-slate-700">Висота <span class="math-font font-bold">H</span></span>
+                  <span class="font-bold text-indigo-600"><span id="val-H">6</span> см</span>
+                </div>
+                <input type="range" id="slider-H" min="3" max="12" step="1" value="6" oninput="updateNetSimulation()" class="w-full">
+              </div>
+            </div>
+          </div>
+
+          <!-- Живі обчислення -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">📊 Обчислені величини</h3>
+            <div id="net-metrics" class="space-y-2.5 text-sm">
+              <!-- Заповнюється JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== МОДУЛЬ 3: DRAG & DROP ==================== -->
+    <section id="section-dnd" class="hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Вправа «Перетягни та з'єднай» (Drag & Drop)</h2>
+          <p class="text-sm text-slate-600">Перетягніть картки мишею або на телефоні <strong>натисніть на картку, а потім на відповідну комірку</strong>.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="setDndLevel(1)" id="dnd-lvl-1" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm">Рівень 1: Формули</button>
+          <button onclick="setDndLevel(2)" id="dnd-lvl-2" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Рівень 2: Розгортки та елементи</button>
+        </div>
+      </div>
+
+      <!-- Банк карток -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Картки для перетягування</h3>
+          <span class="text-xs text-slate-400">Натисніть або перетягніть</span>
+        </div>
+        <div id="dnd-bank" class="flex flex-wrap gap-2.5 min-h-[56px]">
+          <!-- Картки генеруються JS -->
+        </div>
+      </div>
+
+      <!-- Комірки (цілі) -->
+      <div id="dnd-targets" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <!-- Заповнюється JS -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div id="dnd-result-text" class="text-sm font-semibold text-slate-700">Розподіліть усі картки по відповідних блоках та натисніть «Перевірити».</div>
+        <div class="flex gap-3">
+          <button onclick="resetDndLevel()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Скинути</button>
+          <button onclick="checkDndLevel()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-sm font-semibold shadow hover:opacity-95 transition">Перевірити</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== МОДУЛЬ 4: ШПАРГАЛКА ==================== -->
+    <section id="section-cheat" class="hidden fade-in">
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-slate-900">Коротка шпаргалка формул (без об'ємів)</h2>
+        <p class="text-sm text-slate-600">Усі необхідні формули площ поверхонь та осьових перерізів для контрольної роботи за програмою О. С. Істера.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Циліндр -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-indigo-500">
+          <h3 class="text-xl font-bold text-slate-900 mb-3">1. Циліндр</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа основи:</span>
+              <strong class="math-font text-base text-indigo-700">S<sub>осн</sub> = πR²</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа бічної поверхні:</span>
+              <strong class="math-font text-base text-indigo-700">S<sub>біч</sub> = 2πRH</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа повної поверхні:</span>
+              <strong class="math-font text-base text-indigo-700">S<sub>повн</sub> = 2πR(H + R)</strong>
+            </li>
+            <li class="flex justify-between">
+              <span>Осьовий переріз (прямокутник):</span>
+              <strong class="math-font text-base text-teal-700">S<sub>пер</sub> = 2RH</strong>
+            </li>
+          </ul>
+          <p class="mt-3 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Розгортка: прямокутник зі сторонами 2πR та H і два круги радіуса R. Твірна L = H.</p>
+        </div>
+
+        <!-- Конус -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-teal-500">
+          <h3 class="text-xl font-bold text-slate-900 mb-3">2. Конус</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Теорема Піфагора (зв'язок):</span>
+              <strong class="math-font text-base text-teal-700">L² = R² + H²</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа бічної поверхні:</span>
+              <strong class="math-font text-base text-teal-700">S<sub>біч</sub> = πRL</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа повної поверхні:</span>
+              <strong class="math-font text-base text-teal-700">S<sub>повн</sub> = πR(L + R)</strong>
+            </li>
+            <li class="flex justify-between">
+              <span>Осьовий переріз (рівноб. трик.):</span>
+              <strong class="math-font text-base text-indigo-700">S<sub>пер</sub> = RH</strong>
+            </li>
+          </ul>
+          <p class="mt-3 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Розгортка: круговий сектор радіуса L з кутом α = 360°·R/L і круг радіуса R.</p>
+        </div>
+
+        <!-- Зрізаний конус -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-amber-500">
+          <h3 class="text-xl font-bold text-slate-900 mb-3">3. Зрізаний конус</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Зв'язок елементів:</span>
+              <strong class="math-font text-base text-amber-700">L² = H² + (R − r)²</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа бічної поверхні:</span>
+              <strong class="math-font text-base text-amber-700">S<sub>біч</sub> = π(R + r)L</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа повної поверхні:</span>
+              <strong class="math-font text-base text-amber-700">S<sub>повн</sub> = π(R + r)L + πR² + πr²</strong>
+            </li>
+            <li class="flex justify-between">
+              <span>Осьовий переріз (трапеція):</span>
+              <strong class="math-font text-base text-indigo-700">S<sub>пер</sub> = (R + r)H</strong>
+            </li>
+          </ul>
+          <p class="mt-3 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Розгортка: частина кільцевого сектора і два круги радіусів R та r.</p>
+        </div>
+
+        <!-- Сфера / Куля -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-rose-500">
+          <h3 class="text-xl font-bold text-slate-900 mb-3">4. Сфера та куля</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Площа сфери (поверхні кулі):</span>
+              <strong class="math-font text-base text-rose-700">S = 4πR²</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Через діаметр D = 2R:</span>
+              <strong class="math-font text-base text-rose-700">S = πD²</strong>
+            </li>
+            <li class="flex justify-between border-b border-slate-100 pb-2">
+              <span>Великий круг (переріз через центр):</span>
+              <strong class="math-font text-base text-indigo-700">S<sub>кр</sub> = πR²</strong>
+            </li>
+            <li class="flex justify-between">
+              <span>Переріз на відстані d від центра:</span>
+              <strong class="math-font text-base text-teal-700">r² = R² − d²</strong>
+            </li>
+          </ul>
+          <p class="mt-3 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Сфера не має плоскої розгортки, її неможливо розгорнути на площину без спотворень.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ================== УТИЛІТИ ТА НАВІГАЦІЯ ==================
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `fixed top-4 right-4 z-50 max-w-sm rounded-2xl px-5 py-3 shadow-xl text-sm font-medium transition-all ${isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function switchTab(tabId) {
+      ['trainer', 'nets', 'dnd', 'cheat'].forEach(id => {
+        document.getElementById(`section-${id}`).classList.add('hidden');
+        document.getElementById(`tab-${id}`).classList.remove('active');
+      });
+      document.getElementById(`section-${tabId}`).classList.remove('hidden');
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      if (tabId === 'nets') updateNetSimulation();
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // ================== МОДУЛЬ 1: ТРЕНАЖЕР ЗАДАЧ ==================
+    let trainerFilter = 'all';
+    let currentTask = null;
+    let trainerCorrect = 0;
+    let trainerTotal = 0;
+    let trainerAnswered = false;
+    let taskCounter = 0;
+
+    function setTrainerFilter(filter) {
+      trainerFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
+        }
+      });
+      generateNewTask();
+    }
+
+    function renderTrainerSVG(type, labels) {
+      const container = document.getElementById('trainer-svg-container');
+      if (type === 'cylinder') {
+        container.innerHTML = `
+          <svg viewBox="0 0 260 260" class="w-full h-full">
+            <defs>
+              <linearGradient id="cylGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.7"/>
+                <stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#99f6e4" stop-opacity="0.7"/>
+              </linearGradient>
+            </defs>
+            <!-- Осьовий переріз підсвітка -->
+            <rect x="65" y="55" width="130" height="145" fill="url(#cylGrad)" stroke="#4f46e5" stroke-width="2" />
+            <!-- Нижня основа -->
+            <ellipse cx="130" cy="200" rx="65" ry="20" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/>
+            <path d="M 65 200 A 65 20 0 0 1 195 200" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <!-- Верхня основа -->
+            <ellipse cx="130" cy="55" rx="65" ry="20" fill="#f0fdfa" stroke="#4f46e5" stroke-width="2.5"/>
+            <!-- Вісь і висота -->
+            <line x1="130" y1="55" x2="130" y2="200" stroke="#0d9488" stroke-width="2" stroke-dasharray="5,4"/>
+            <!-- Радіус -->
+            <line x1="130" y1="200" x2="195" y2="200" stroke="#e11d48" stroke-width="2.5"/>
+            <circle cx="130" cy="200" r="3.5" fill="#e11d48"/>
+            <text x="162" y="193" font-size="14" font-weight="bold" fill="#e11d48" text-anchor="middle">${labels.R || 'R'}</text>
+            <text x="48" y="132" font-size="14" font-weight="bold" fill="#0d9488" text-anchor="end">${labels.H || 'H'}</text>
+            ${labels.extra ? `<text x="130" y="242" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${labels.extra}</text>` : ''}
+          </svg>`;
+      } else if (type === 'cone') {
+        container.innerHTML = `
+          <svg viewBox="0 0 260 260" class="w-full h-full">
+            <polygon points="130,38 55,205 205,205" fill="#e0e7ff" fill-opacity="0.45" stroke="none"/>
+            <ellipse cx="130" cy="205" rx="75" ry="22" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+            <path d="M 55 205 A 75 22 0 0 1 205 205" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <line x1="130" y1="38" x2="55" y2="205" stroke="#4f46e5" stroke-width="2.5"/>
+            <line x1="130" y1="38" x2="205" y2="205" stroke="#4f46e5" stroke-width="2.5"/>
+            <line x1="130" y1="38" x2="130" y2="205" stroke="#0d9488" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="130" y1="205" x2="205" y2="205" stroke="#e11d48" stroke-width="2.5"/>
+            <circle cx="130" cy="205" r="3.5" fill="#e11d48"/>
+            <text x="167" y="198" font-size="14" font-weight="bold" fill="#e11d48" text-anchor="middle">${labels.R || 'R'}</text>
+            <text x="122" y="135" font-size="14" font-weight="bold" fill="#0d9488" text-anchor="end">${labels.H || 'H'}</text>
+            <text x="180" y="115" font-size="14" font-weight="bold" fill="#4f46e5" text-anchor="start">${labels.L || 'L'}</text>
+            ${labels.extra ? `<text x="130" y="246" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${labels.extra}</text>` : ''}
+          </svg>`;
+      } else if (type === 'frustum') {
+        container.innerHTML = `
+          <svg viewBox="0 0 260 260" class="w-full h-full">
+            <polygon points="88,65 172,65 208,200 52,200" fill="#fef3c7" fill-opacity="0.5"/>
+            <ellipse cx="130" cy="200" rx="78" ry="22" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+            <ellipse cx="130" cy="65" rx="42" ry="13" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <line x1="88" y1="65" x2="52" y2="200" stroke="#d97706" stroke-width="2.5"/>
+            <line x1="172" y1="65" x2="208" y2="200" stroke="#d97706" stroke-width="2.5"/>
+            <line x1="130" y1="65" x2="130" y2="200" stroke="#0d9488" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="130" y1="65" x2="172" y2="65" stroke="#4f46e5" stroke-width="2.2"/>
+            <line x1="130" y1="200" x2="208" y2="200" stroke="#e11d48" stroke-width="2.5"/>
+            <text x="151" y="57" font-size="13" font-weight="bold" fill="#4f46e5" text-anchor="middle">${labels.r || 'r'}</text>
+            <text x="169" y="193" font-size="14" font-weight="bold" fill="#e11d48" text-anchor="middle">${labels.R || 'R'}</text>
+            <text x="122" y="138" font-size="14" font-weight="bold" fill="#0d9488" text-anchor="end">${labels.H || 'H'}</text>
+            <text x="200" y="130" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">${labels.L || 'L'}</text>
+            ${labels.extra ? `<text x="130" y="244" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${labels.extra}</text>` : ''}
+          </svg>`;
+      } else {
+        container.innerHTML = `
+          <svg viewBox="0 0 260 260" class="w-full h-full">
+            <defs>
+              <radialGradient id="sphGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffe4e6"/>
+                <stop offset="100%" stop-color="#fb7185" stop-opacity="0.45"/>
+              </radialGradient>
+            </defs>
+            <circle cx="130" cy="128" r="82" fill="url(#sphGrad)" stroke="#e11d48" stroke-width="2.5"/>
+            <ellipse cx="130" cy="128" rx="82" ry="25" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5,4"/>
+            <line x1="130" y1="128" x2="212" y2="128" stroke="#4f46e5" stroke-width="2.5"/>
+            <circle cx="130" cy="128" r="4" fill="#4f46e5"/>
+            <text x="171" y="119" font-size="14" font-weight="bold" fill="#4f46e5" text-anchor="middle">${labels.R || 'R'}</text>
+            <text x="122" y="145" font-size="13" font-weight="bold" fill="#be123c">O</text>
+            ${labels.extra ? `<text x="130" y="238" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${labels.extra}</text>` : ''}
+          </svg>`;
+      }
+    }
+
+    function generateNewTask() {
+      taskCounter++;
+      trainerAnswered = false;
+      document.getElementById('trainer-answer-input').value = '';
+      document.getElementById('trainer-feedback').classList.add('hidden');
+      document.getElementById('trainer-solution').classList.add('hidden');
+      document.getElementById('btn-show-solution').textContent = "Показати розв'язання";
+
+      const types = trainerFilter === 'all'
+        ? ['cylinder', 'cone', 'frustum', 'sphere']
+        : [trainerFilter];
+      const chosen = types[randInt(0, types.length - 1)];
+
+      let t = {};
+      if (chosen === 'cylinder') {
+        const variant = randInt(1, 3);
+        const R = randInt(3, 8);
+        const H = randInt(4, 12);
+        if (variant === 1) {
+          const S = 2 * R * H;
+          t = {
+            type: 'cylinder', badge: 'Циліндр', diff: 'Базовий',
+            question: `Радіус основи циліндра дорівнює ${R} см, а висота — ${H} см. Знайдіть площу бічної поверхні циліндра (у вигляді kπ см²).`,
+            answer: S, unit: 'π см²', hint: '💡 Введіть лише коефіцієнт k перед π (наприклад, якщо відповідь 40π, введіть 40).',
+            labels: { R: `R = ${R}`, H: `H = ${H}`, extra: 'Sбіч = ?' },
+            steps: [
+              `Формула бічної поверхні циліндра: S<sub>біч</sub> = 2πRH.`,
+              `Підставимо значення: S<sub>біч</sub> = 2 · π · ${R} · ${H} = ${S}π см².`,
+              `Відповідь (коефіцієнт біля π): <strong>${S}</strong>.`
+            ]
+          };
+        } else if (variant === 2) {
+          const S = 2 * R * (H + R);
+          t = {
+            type: 'cylinder', badge: 'Циліндр', diff: 'Середній',
+            question: `Радіус основи циліндра становить ${R} см, а висота — ${H} см. Знайдіть площу повної поверхні циліндра (у вигляді kπ см²).`,
+            answer: S, unit: 'π см²', hint: '💡 Введіть лише коефіцієнт k перед π.',
+            labels: { R: `R = ${R}`, H: `H = ${H}`, extra: 'Sповн = ?' },
+            steps: [
+              `Формула повної поверхні циліндра: S<sub>повн</sub> = 2πR(H + R).`,
+              `S<sub>повн</sub> = 2 · π · ${R} · (${H} + ${R}) = ${2 * R}π · ${H + R} = ${S}π см².`,
+              `Відповідь: <strong>${S}π см²</strong> (вводимо ${S}).`
+            ]
+          };
+        } else {
+          const S_ax = 2 * R * H;
+          t = {
+            type: 'cylinder', badge: 'Циліндр', diff: 'Базовий',
+            question: `Площа осьового перерізу циліндра дорівнює ${S_ax} см², а радіус його основи — ${R} см. Знайдіть висоту циліндра H.`,
+            answer: H, unit: 'см', hint: '💡 Введіть точне число у сантиметрах.',
+            labels: { R: `R = ${R}`, H: 'H = ?', extra: `Sпер = ${S_ax} см²` },
+            steps: [
+              `Осьовий переріз циліндра — прямокутник зі сторонами 2R і H.`,
+              `S<sub>пер</sub> = 2RH ⇒ ${S_ax} = 2 · ${R} · H = ${2 * R}H.`,
+              `H = ${S_ax} / ${2 * R} = <strong>${H} см</strong>.`
+            ]
+          };
+        }
+      } else if (chosen === 'cone') {
+        const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]];
+        const [R, H, L] = triples[randInt(0, triples.length - 1)];
+        const variant = randInt(1, 3);
+        if (variant === 1) {
+          t = {
+            type: 'cone', badge: 'Конус', diff: 'Базовий',
+            question: `Радіус основи конуса дорівнює ${R} см, а його висота — ${H} см. Знайдіть твірну конуса L.`,
+            answer: L, unit: 'см', hint: '💡 Введіть число у сантиметрах.',
+            labels: { R: `R = ${R}`, H: `H = ${H}`, L: 'L = ?' },
+            steps: [
+              `За теоремою Піфагора для прямокутного трикутника з катетами R, H та гіпотенузою L:`,
+              `L² = R² + H² = ${R}² + ${H}² = ${R*R} + ${H*H} = ${L*L}.`,
+              `L = √${L*L} = <strong>${L} см</strong>.`
+            ]
+          };
+        } else if (variant === 2) {
+          const S = R * L;
+          t = {
+            type: 'cone', badge: 'Конус', diff: 'Базовий',
+            question: `Радіус основи конуса R = ${R} см, твірна L = ${L} см. Обчисліть площу бічної поверхні конуса (у вигляді kπ см²).`,
+            answer: S, unit: 'π см²', hint: '💡 Введіть лише коефіцієнт k перед π.',
+            labels: { R: `R = ${R}`, H: 'H', L: `L = ${L}`, extra: 'Sбіч = ?' },
+            steps: [
+              `Формула бічної поверхні конуса: S<sub>біч</sub> = πRL.`,
+              `S<sub>біч</sub> = π · ${R} · ${L} = <strong>${S}π см²</strong>.`
+            ]
+          };
+        } else {
+          const S = R * (L + R);
+          t = {
+            type: 'cone', badge: 'Конус', diff: 'Середній',
+            question: `Радіус основи конуса R = ${R} см, а висота H = ${H} см. Знайдіть площу повної поверхні конуса (у вигляді kπ см²).`,
+            answer: S, unit: 'π см²', hint: '💡 Спочатку знайдіть твірну L за теоремою Піфагора, потім Sповн.',
+            labels: { R: `R = ${R}`, H: `H = ${H}`, L: 'L = ?', extra: 'Sповн = ?' },
+            steps: [
+              `Знайдемо твірну: L = √(${R}² + ${H}²) = ${L} см.`,
+              `S<sub>повн</sub> = πR(L + R) = π · ${R} · (${L} + ${R}) = <strong>${S}π см²</strong>.`
+            ]
+          };
+        }
+      } else if (chosen === 'frustum') {
+        const diffTriples = [[3, 4, 5], [6, 8, 10]];
+        const [dR, H, L] = diffTriples[randInt(0, diffTriples.length - 1)];
+        const r = randInt(2, 5);
+        const R = r + dR;
+        const variant = randInt(1, 2);
+        if (variant === 1) {
+          const S = (R + r) * L;
+          t = {
+            type: 'frustum', badge: 'Зрізаний конус', diff: 'Достатній',
+            question: `Радіуси основ зрізаного конуса дорівнюють R = ${R} см і r = ${r} см, а твірна L = ${L} см. Знайдіть площу бічної поверхні (у вигляді kπ см²).`,
+            answer: S, unit: 'π см²', hint: '💡 Введіть коефіцієнт k перед π.',
+            labels: { R: `R=${R}`, r: `r=${r}`, L: `L=${L}`, H: 'H', extra: 'Sбіч = ?' },
+            steps: [
+              `Формула бічної поверхні зрізаного конуса: S<sub>біч</sub> = π(R + r)L.`,
+              `S<sub>біч</sub> = π · (${R} + ${r}) · ${L} = π · ${R+r} · ${L} = <strong>${S}π см²</strong>.`
+            ]
+          };
+        } else {
+          const S_ax = (R + r) * H;
+          t = {
+            type: 'frustum', badge: 'Зрізаний конус', diff: 'Середній',
+            question: `Радіуси основ зрізаного конуса R = ${R} см і r = ${r} см, висота H = ${H} см. Знайдіть площу осьового перерізу.`,
+            answer: S_ax, unit: 'см²', hint: '💡 Осьовий переріз — рівнобічна трапеція з основами 2R та 2r.',
+            labels: { R: `R=${R}`, r: `r=${r}`, H: `H=${H}`, L: 'L', extra: 'Sпер = ?' },
+            steps: [
+              `Осьовий переріз — трапеція з основами 2R = ${2*R} і 2r = ${2*r} та висотою H = ${H}.`,
+              `S<sub>пер</sub> = (2R + 2r)/2 · H = (R + r)H = (${R} + ${r}) · ${H} = <strong>${S_ax} см²</strong>.`
+            ]
+          };
+        }
+      } else {
+        const R = randInt(2, 9);
+        const variant = randInt(1, 2);
+        if (variant === 1) {
+          const S = 4 * R * R;
+          t = {
+            type: 'sphere', badge: 'Сфера / Куля', diff: 'Базовий',
+            question: `Радіус сфери дорівнює ${R} см. Знайдіть площу сфери (у вигляді kπ см²).`,
+            answer: S, unit: 'π см²', hint: '💡 Введіть лише коефіцієнт k перед π.',
+            labels: { R: `R = ${R}`, extra: 'S = ?' },
+            steps: [
+              `Формула площі сфери: S = 4πR².`,
+              `S = 4 · π · ${R}² = 4 · ${R*R}π = <strong>${S}π см²</strong>.`
+            ]
+          };
+        } else {
+          const S = 4 * R * R;
+          t = {
+            type: 'sphere', badge: 'Сфера / Куля', diff: 'Середній',
+            question: `Площа поверхні кулі дорівнює ${S}π см². Знайдіть радіус кулі R.`,
+            answer: R, unit: 'см', hint: '💡 Введіть точне число у сантиметрах.',
+            labels: { R: 'R = ?', extra: `S = ${S}π см²` },
+            steps: [
+              `4πR² = ${S}π ⇒ R² = ${S} / 4 = ${R*R}.`,
+              `R = √${R*R} = <strong>${R} см</strong>.`
+            ]
+          };
+        }
+      }
+
+      currentTask = t;
+      document.getElementById('trainer-task-id').textContent = `Задача #${taskCounter}`;
+      document.getElementById('trainer-badge').textContent = t.badge;
+      document.getElementById('trainer-difficulty').textContent = `Рівень: ${t.diff}`;
+      document.getElementById('trainer-question').textContent = t.question;
+      document.getElementById('trainer-unit-label').textContent = t.unit;
+      document.getElementById('trainer-format-hint').textContent = t.hint;
+      document.getElementById('trainer-solution-steps').innerHTML = t.steps.map(s => `<p>• ${s}</p>`).join('');
+      renderTrainerSVG(t.type, t.labels);
+    }
+
+    function checkTrainerAnswer() {
+      if (!currentTask) return;
+      const input = document.getElementById('trainer-answer-input');
+      const val = parseFloat(input.value);
+      const fb = document.getElementById('trainer-feedback');
+
+      if (isNaN(val)) {
+        showToast('Будь ласка, введіть число!', true);
+        return;
+      }
+
+      const isCorrect = Math.abs(val - currentTask.answer) < 0.01;
+      if (!trainerAnswered) {
+        trainerTotal++;
+        if (isCorrect) trainerCorrect++;
+        trainerAnswered = true;
+        document.getElementById('header-trainer-score').textContent = `${trainerCorrect}/${trainerTotal}`;
+      }
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.innerHTML = `✅ Правильно! Відповідь: ${currentTask.answer} ${currentTask.unit}.`;
+      } else {
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.innerHTML = `❌ Неправильно. Спробуйте ще раз або натисніть «Показати розв'язання».`;
+      }
+    }
+
+    function toggleSolution() {
+      const sol = document.getElementById('trainer-solution');
+      const btn = document.getElementById('btn-show-solution');
+      if (sol.classList.contains('hidden')) {
+        sol.classList.remove('hidden');
+        btn.textContent = "Сховати розв'язання";
+      } else {
+        sol.classList.add('hidden');
+        btn.textContent = "Показати розв'язання";
+      }
+    }
+
+    // Enter для перевірки
+    document.getElementById('trainer-answer-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkTrainerAnswer();
+    });
+
+    // ================== МОДУЛЬ 2: СИМУЛЯТОР РОЗГОРТОК ==================
+    let currentNetSolid = 'cylinder';
+
+    function selectNetSolid(solid) {
+      currentNetSolid = solid;
+      document.querySelectorAll('.net-tab').forEach(btn => {
+        btn.className = 'net-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      document.getElementById(`net-btn-${solid}`).className = 'net-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm';
+
+      document.getElementById('control-r').classList.toggle('hidden', solid !== 'frustum');
+      document.getElementById('control-H').classList.toggle('hidden', solid === 'sphere');
+      document.getElementById('net-unfold-control').classList.toggle('hidden', solid === 'sphere');
+
+      const titles = {
+        cylinder: 'Циліндр та його розгортка',
+        cone: 'Конус та його розгортка',
+        frustum: 'Зрізаний конус та його розгортка',
+        sphere: 'Сфера (плоска розгортка неможлива)'
+      };
+      document.getElementById('net-canvas-title').textContent = titles[solid];
+      document.getElementById('label-H-or-L').innerHTML = solid === 'cylinder'
+        ? 'Висота <span class="math-font font-bold">H</span>'
+        : 'Висота <span class="math-font font-bold">H</span>';
+      updateNetSimulation();
+    }
+
+    function updateNetSimulation() {
+      const R = parseInt(document.getElementById('slider-R').value);
+      let r = parseInt(document.getElementById('slider-r').value);
+      if (currentNetSolid === 'frustum' && r >= R) {
+        r = R - 1;
+        document.getElementById('slider-r').value = r;
+      }
+      const H = parseInt(document.getElementById('slider-H').value);
+      const unfold = parseInt(document.getElementById('slider-unfold').value);
+
+      document.getElementById('val-R').textContent = R;
+      document.getElementById('val-r').textContent = r;
+      document.getElementById('val-H').textContent = H;
+      document.getElementById('unfold-percent-text').textContent = `${unfold}%`;
+      document.getElementById('net-progress-badge').textContent = currentNetSolid === 'sphere' ? 'Без розгортки' : `Розгорнуто: ${unfold}%`;
+
+      const wrapper = document.getElementById('net-svg-wrapper');
+      const metrics = document.getElementById('net-metrics');
+      const t = unfold / 100; // 0 -> 1
+
+      if (currentNetSolid === 'cylinder') {
+        const circ = 2 * Math.PI * R;
+        const Sbase = R * R;
+        const Slat = 2 * R * H;
+        const Stot = 2 * Sbase + Slat;
+
+        const rectW = 60 + t * Math.min(200, circ * 4.5);
+        const rectH = 80 + H * 6;
+        const cx = 250;
+        const cy = 175;
+        const circR = Math.min(40, 14 + R * 2.5);
+        const topY = cy - rectH / 2 - circR - 4;
+        const botY = cy + rectH / 2 + circR + 4;
+        const ellipseRy = Math.max(circR * (1 - t) * 0.35 + circR * t, 10);
+
+        wrapper.innerHTML = `
+          <svg viewBox="0 0 500 350" class="w-full h-full">
+            <!-- Бічна поверхня (розгортається у прямокутник) -->
+            <rect x="${cx - rectW/2}" y="${cy - rectH/2}" width="${rectW}" height="${rectH}" rx="${(1-t)*10}" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+            <!-- Верхня основа -->
+            <ellipse cx="${cx}" cy="${t > 0.1 ? topY : cy - rectH/2}" rx="${circR}" ry="${ellipseRy}" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>
+            <!-- Нижня основа -->
+            <ellipse cx="${cx}" cy="${t > 0.1 ? botY : cy + rectH/2}" rx="${circR}" ry="${ellipseRy}" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>
+            <!-- Підписи -->
+            <text x="${cx}" y="${cy + 5}" font-size="14" font-weight="bold" fill="#312e81" text-anchor="middle">${t > 0.5 ? `2πR = ${2*R}π см` : 'Sбіч'}</text>
+            <text x="${cx + rectW/2 + 12}" y="${cy + 5}" font-size="13" font-weight="bold" fill="#0f766e">H = ${H}</text>
+            <text x="${cx}" y="${(t > 0.1 ? topY : cy - rectH/2) + 4}" font-size="12" font-weight="bold" fill="#0f766e" text-anchor="middle">R=${R}</text>
+          </svg>`;
+
+        metrics.innerHTML = `
+          <div class="flex justify-between"><span>Довжина кола (C = 2πR):</span><strong>${2*R}π ≈ ${(circ).toFixed(1)} см</strong></div>
+          <div class="flex justify-between"><span>S<sub>осн</sub> = πR²:</span><strong>${Sbase}π ≈ ${(Sbase*Math.PI).toFixed(1)} см²</strong></div>
+          <div class="flex justify-between text-indigo-700"><span>S<sub>біч</sub> = 2πRH:</span><strong>${Slat}π ≈ ${(Slat*Math.PI).toFixed(1)} см²</strong></div>
+          <div class="flex justify-between text-teal-700 border-t pt-2 font-bold"><span>S<sub>повн</sub> = 2πR(H+R):</span><strong>${Stot}π ≈ ${(Stot*Math.PI).toFixed(1)} см²</strong></div>
+        `;
+      } else if (currentNetSolid === 'cone') {
+        const L = Math.sqrt(R * R + H * H);
+        const alpha = (360 * R) / L;
+        const Slat = R * L;
+        const Stot = R * (L + R);
+
+        // Кут сектора плавно розкривається від 40° (згорнутий конус) до alpha
+        const curAngleDeg = 40 + t * (alpha - 40);
+        const rad = (curAngleDeg * Math.PI) / 180;
+        const arcR = 135;
+        const ox = 250, oy = 65;
+        const x1 = ox - arcR * Math.sin(rad / 2);
+        const y1 = oy + arcR * Math.cos(rad / 2);
+        const x2 = ox + arcR * Math.sin(rad / 2);
+        const y2 = oy + arcR * Math.cos(rad / 2);
+        const largeArc = curAngleDeg > 180 ? 1 : 0;
+        const baseR = 26 + R * 2.2;
+        const baseCy = 265;
+
+        wrapper.innerHTML = `
+          <svg viewBox="0 0 500 350" class="w-full h-full">
+            <path d="M ${ox} ${oy} L ${x1} ${y1} A ${arcR} ${arcR} 0 ${largeArc} 0 ${x2} ${y2} Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+            <circle cx="${ox}" cy="${baseCy}" r="${baseR}" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>
+            <text x="${ox}" y="${oy + 75}" font-size="13" font-weight="bold" fill="#312e81" text-anchor="middle">α ≈ ${alpha.toFixed(0)}°</text>
+            <text x="${x2 + 12}" y="${(oy + y2)/2}" font-size="13" font-weight="bold" fill="#4f46e5">L≈${L.toFixed(1)}</text>
+            <text x="${ox}" y="${baseCy + 4}" font-size="12" font-weight="bold" fill="#0f766e" text-anchor="middle">R = ${R}</text>
+          </svg>`;
+
+        metrics.innerHTML = `
+          <div class="flex justify-between"><span>Твірна L = √(R²+H²):</span><strong>${L.toFixed(2)} см</strong></div>
+          <div class="flex justify-between"><span>Кут сектора α = 360°·R/L:</span><strong>${alpha.toFixed(1)}°</strong></div>
+          <div class="flex justify-between text-indigo-700"><span>S<sub>біч</sub> = πRL:</span><strong>${Slat.toFixed(1)}π ≈ ${(Slat*Math.PI).toFixed(1)} см²</strong></div>
+          <div class="flex justify-between text-teal-700 border-t pt-2 font-bold"><span>S<sub>повн</sub> = πR(L+R):</span><strong>${Stot.toFixed(1)}π ≈ ${(Stot*Math.PI).toFixed(1)} см²</strong></div>
+        `;
+      } else if (currentNetSolid === 'frustum') {
+        const L = Math.sqrt(H * H + (R - r) * (R - r));
+        const Slat = (R + r) * L;
+        const Stot = Slat + R * R + r * r;
+
+        const spread = 60 + t * 140;
+        const topW = 45 + r * 8 * t;
+        const botW = topW + spread;
+        const cx = 250;
+
+        wrapper.innerHTML = `
+          <svg viewBox="0 0 500 350" class="w-full h-full">
+            <!-- Частина кільця -->
+            <path d="M ${cx - topW/2} 105 Q ${cx} ${105 - 20*t} ${cx + topW/2} 105 L ${cx + botW/2} 225 Q ${cx} ${225 - 45*t} ${cx - botW/2} 225 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <!-- Верхнє коло r -->
+            <circle cx="${cx}" cy="${65}" r="${12 + r*2.5}" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.2"/>
+            <!-- Нижнє коло R -->
+            <circle cx="${cx}" cy="${278}" r="${16 + R*3}" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>
+            <text x="${cx}" y="69" font-size="11" font-weight="bold" fill="#312e81" text-anchor="middle">r=${r}</text>
+            <text x="${cx}" y="282" font-size="12" font-weight="bold" fill="#0f766e" text-anchor="middle">R=${R}</text>
+            <text x="${cx}" y="170" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">L ≈ ${L.toFixed(1)} см</text>
+          </svg>`;
+
+        metrics.innerHTML = `
+          <div class="flex justify-between"><span>Твірна L = √(H²+(R−r)²):</span><strong>${L.toFixed(2)} см</strong></div>
+          <div class="flex justify-between"><span>S основ:</span><strong>${R*R + r*r}π см²</strong></div>
+          <div class="flex justify-between text-amber-700"><span>S<sub>біч</sub> = π(R+r)L:</span><strong>${Slat.toFixed(1)}π ≈ ${(Slat*Math.PI).toFixed(1)} см²</strong></div>
+          <div class="flex justify-between text-teal-700 border-t pt-2 font-bold"><span>S<sub>повн</sub>:</span><strong>${Stot.toFixed(1)}π ≈ ${(Stot*Math.PI).toFixed(1)} см²</strong></div>
+        `;
+      } else {
+        const S = 4 * R * R;
+        wrapper.innerHTML = `
+          <svg viewBox="0 0 500 350" class="w-full h-full">
+            <defs>
+              <radialGradient id="sGradNet" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffe4e6"/>
+                <stop offset="100%" stop-color="#e11d48" stop-opacity="0.35"/>
+              </radialGradient>
+            </defs>
+            <circle cx="250" cy="155" r="${55 + R*5}" fill="url(#sGradNet)" stroke="#e11d48" stroke-width="3"/>
+            <ellipse cx="250" cy="155" rx="${55 + R*5}" ry="${(55 + R*5)*0.3}" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="6,5"/>
+            <line x1="250" y1="155" x2="${250 + 55 + R*5}" y2="155" stroke="#4f46e5" stroke-width="2.5"/>
+            <text x="${250 + (55 + R*5)/2}" y="145" font-size="14" font-weight="bold" fill="#4f46e5" text-anchor="middle">R = ${R}</text>
+            <text x="250" y="305" font-size="14" font-weight="bold" fill="#881337" text-anchor="middle">Сфера не розгортається на площину без спотворень</text>
+          </svg>`;
+
+        metrics.innerHTML = `
+          <div class="flex justify-between"><span>Діаметр D = 2R:</span><strong>${2*R} см</strong></div>
+          <div class="flex justify-between"><span>Великий круг (πR²):</span><strong>${R*R}π см²</strong></div>
+          <div class="flex justify-between text-rose-700 border-t pt-2 font-bold"><span>Площа сфери S = 4πR²:</span><strong>${S}π ≈ ${(S*Math.PI).toFixed(1)} см²</strong></div>
+        `;
+      }
+    }
+
+    // ================== МОДУЛЬ 3: DRAG & DROP ==================
+    let dndLevel = 1;
+    let selectedCardId = null;
+
+    const dndData = {
+      1: {
+        targets: [
+          { id: 'cyl', title: 'Циліндр', color: 'border-indigo-300 bg-indigo-50/40' },
+          { id: 'cone', title: 'Конус', color: 'border-teal-300 bg-teal-50/40' },
+          { id: 'frustum', title: 'Зрізаний конус', color: 'border-amber-300 bg-amber-50/40' },
+          { id: 'sphere', title: 'Сфера / Куля', color: 'border-rose-300 bg-rose-50/40' }
+        ],
+        cards: [
+          { id: 'c1', text: 'Sбіч = 2πRH', target: 'cyl' },
+          { id: 'c2', text: 'Sповн = 2πR(H + R)', target: 'cyl' },
+          { id: 'c3', text: 'Sбіч = πRL', target: 'cone' },
+          { id: 'c4', text: 'Sповн = πR(L + R)', target: 'cone' },
+          { id: 'c5', text: 'Sбіч = π(R + r)L', target: 'frustum' },
+          { id: 'c6', text: 'L² = H² + (R − r)²', target: 'frustum' },
+          { id: 'c7', text: 'S = 4πR²', target: 'sphere' },
+          { id: 'c8', text: 'S = πD²', target: 'sphere' }
+        ]
+      },
+      2: {
+        targets: [
+          { id: 'cyl2', title: 'Циліндр', color: 'border-indigo-300 bg-indigo-50/40' },
+          { id: 'cone2', title: 'Конус', color: 'border-teal-300 bg-teal-50/40' },
+          { id: 'frustum2', title: 'Зрізаний конус', color: 'border-amber-300 bg-amber-50/40' },
+          { id: 'sphere2', title: 'Сфера / Куля', color: 'border-rose-300 bg-rose-50/40' }
+        ],
+        cards: [
+          { id: 'e1', text: 'Розгортка: прямокутник і два круги', target: 'cyl2' },
+          { id: 'e2', text: 'Осьовий переріз — прямокутник', target: 'cyl2' },
+          { id: 'e3', text: 'Розгортка: круговий сектор і круг', target: 'cone2' },
+          { id: 'e4', text: 'Осьовий переріз — рівнобедрений трикутник', target: 'cone2' },
+          { id: 'e5', text: 'Осьовий переріз — рівнобічна трапеція', target: 'frustum2' },
+          { id: 'e6', text: 'Має дві паралельні кругові основи R і r', target: 'frustum2' },
+          { id: 'e7', text: 'Не має плоскої розгортки', target: 'sphere2' },
+          { id: 'e8', text: 'Утворюється обертанням півкола навколо діаметра', target: 'sphere2' }
+        ]
+      }
+    };
+
+    function setDndLevel(lvl) {
+      dndLevel = lvl;
+      document.getElementById('dnd-lvl-1').className = lvl === 1
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      document.getElementById('dnd-lvl-2').className = lvl === 2
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      resetDndLevel();
+    }
+
+    function createCardElement(card) {
+      const el = document.createElement('div');
+      el.className = 'draggable-card cursor-grab px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 shadow-sm text-sm font-semibold text-slate-800';
+      el.draggable = true;
+      el.id = `card-${card.id}`;
+      el.dataset.cardId = card.id;
+      el.dataset.target = card.target;
+      el.textContent = card.text;
+
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', el.id);
+        selectCard(el.id);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectCard(el.id);
+      });
+      return el;
+    }
+
+    function selectCard(cardElId) {
+      document.querySelectorAll('.draggable-card').forEach(c => c.classList.remove('selected-card'));
+      if (selectedCardId === cardElId) {
+        selectedCardId = null;
+        return;
+      }
+      selectedCardId = cardElId;
+      const el = document.getElementById(cardElId);
+      if (el) el.classList.add('selected-card');
+    }
+
+    function resetDndLevel() {
+      selectedCardId = null;
+      const level = dndData[dndLevel];
+      const bank = document.getElementById('dnd-bank');
+      const targetsContainer = document.getElementById('dnd-targets');
+      bank.innerHTML = '';
+      targetsContainer.innerHTML = '';
+
+      // Дозволяємо повертати картки назад у банк
+      bank.onclick = () => {
+        if (selectedCardId) {
+          const el = document.getElementById(selectedCardId);
+          if (el) {
+            el.classList.remove('selected-card', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            bank.appendChild(el);
+            selectedCardId = null;
+          }
+        }
+      };
+
+      const shuffled = [...level.cards].sort(() => Math.random() - 0.5);
+      shuffled.forEach(c => bank.appendChild(createCardElement(c)));
+
+      level.targets.forEach(t => {
+        const box = document.createElement('div');
+        box.className = `drop-zone rounded-2xl border-2 border-dashed ${t.color} p-4 min-h-[120px] flex flex-col gap-2`;
+        box.dataset.zoneId = t.id;
+        box.innerHTML = `<div class="text-sm font-bold text-slate-800 mb-1">${t.title}</div><div class="zone-items flex flex-wrap gap-2"></div>`;
+
+        const itemsBox = box.querySelector('.zone-items');
+
+        box.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          box.classList.add('drag-over');
+        });
+        box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+        box.addEventListener('drop', (e) => {
+          e.preventDefault();
+          box.classList.remove('drag-over');
+          const id = e.dataTransfer.getData('text/plain');
+          const cardEl = document.getElementById(id);
+          if (cardEl) {
+            cardEl.classList.remove('selected-card', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            itemsBox.appendChild(cardEl);
+            selectedCardId = null;
+          }
+        });
+        box.addEventListener('click', () => {
+          if (selectedCardId) {
+            const cardEl = document.getElementById(selectedCardId);
+            if (cardEl) {
+              cardEl.classList.remove('selected-card', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+              itemsBox.appendChild(cardEl);
+              selectedCardId = null;
+            }
+          }
+        });
+
+        targetsContainer.appendChild(box);
+      });
+
+      document.getElementById('dnd-result-text').textContent = 'Розподіліть усі картки по відповідних блоках та натисніть «Перевірити».';
+    }
+
+    function checkDndLevel() {
+      const level = dndData[dndLevel];
+      let correct = 0;
+      const total = level.cards.length;
+
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        const zId = zone.dataset.zoneId;
+        zone.querySelectorAll('.draggable-card').forEach(card => {
+          card.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+          if (card.dataset.target === zId) {
+            card.classList.add('border-emerald-500', 'bg-emerald-50');
+            correct++;
+          } else {
+            card.classList.add('border-rose-500', 'bg-rose-50');
+          }
+        });
+      });
+
+      const pct = Math.round((correct / total) * 100);
+      document.getElementById('header-dnd-score').textContent = `${pct}%`;
+      document.getElementById('dnd-result-text').innerHTML = correct === total
+        ? `<span class="text-emerald-700">🎉 Бездоганно! ${correct}/${total} карток на своїх місцях (${pct}%).</span>`
+        : `<span class="text-slate-800">Правильно: <strong>${correct} з ${total}</strong> (${pct}%). Виправте картки, підсвічені червоним.</span>`;
+    }
+
+    // Ініціалізація при завантаженні
+    window.onload = () => {
+      generateNewTask();
+      updateNetSimulation();
+      resetDndLevel();
+    };
+  </script>
+</body>
+</html>
