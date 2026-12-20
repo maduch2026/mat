@@ -1,3 +1,3 @@
 # Математика
-[Тіла обертання](https://maduch2026.github.io/mat/tilaobet)
-#Інформатика
+-[Тіла обертання](https://maduch2026.github.io/mat/tilaobet)
+# Інформатика
