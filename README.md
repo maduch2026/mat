@@ -1,2 +1,2 @@
 # Математика
-[Тіла обертання](https://maduch2026.github.io/mat/tilaobet.html)
+[Тіла обертання](https://maduch2026.github.io/mat/tilaobet)
