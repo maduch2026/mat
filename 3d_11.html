@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тіла обертання — Інтерактивна 3D-лабораторія (11 клас)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Кастомні стилі для повзунків */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #2563eb;
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Анімація для появи повідомлень */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        /* Адаптивний контейнер для 3D-сцени */
+        #canvas-container {
+            touch-action: none;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        .math-formula {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Верхня панель навігації -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18C7.58 3 4 5.24 4 8s3.58 5 8 5 8-2.24 8-5-3.58-5-8-5zm0 18c-4.42 0-8-2.24-8-5V8m8 13c4.42 0 8-2.24 8-5V8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Тіла обертання</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Інтерактивна 3D-лабораторія з геометрії • 11 клас</p>
+                </div>
+            </div>
+
+            <!-- Перемикач вкладок -->
+            <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button id="tab-lab" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm">
+                    3D-Конструктор
+                </button>
+                <button id="tab-quiz" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                    <span>Міні-тест</span>
+                    <span class="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded-full font-bold">5</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ВКЛАДКА 1: 3D-КОНСТРУКТОР -->
+        <section id="view-lab" class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
+            
+            <!-- Ліва колонка: 3D-сцена та керування кутом -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+                <!-- Контейнер Three.js Canvas -->
+                <div class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <!-- Бейдж з назвою поточного тіла -->
+                    <div class="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+                        <span id="badge-solid-name" class="bg-white/90 backdrop-blur border border-slate-200 shadow-sm px-3 py-1.5 rounded-xl text-sm font-bold text-slate-800">
+                            Циліндр
+                        </span>
+                        <span class="bg-orange-50/95 backdrop-blur border border-orange-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-orange-700 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Вісь обертання
+                        </span>
+                        <span class="bg-blue-50/95 backdrop-blur border border-blue-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-blue-700 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span> Плоска фігура
+                        </span>
+                    </div>
+
+                    <!-- Підказка щодо керування камерою -->
+                    <div class="absolute bottom-3 right-3 z-10 pointer-events-none bg-slate-900/70 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur">
+                        Обертайте сцену мишкою або дотиком • Коліщатко — масштаб
+                    </div>
+
+                    <!-- Полотно -->
+                    <div id="canvas-container" class="w-full h-[380px] sm:h-[460px] lg:h-[500px] bg-gradient-to-b from-slate-50 to-slate-100"></div>
+                </div>
+
+                <!-- Панель керування кутом обертання -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-slate-700">Кут обертання:</span>
+                            <span id="angle-display" class="text-lg font-extrabold text-blue-600 tabular-nums w-14">270°</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-animate" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                <span id="text-animate">Анімувати</span>
+                            </button>
+                            <button id="btn-reset" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-sm font-semibold transition-all flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Скинути
+                            </button>
+                        </div>
+                    </div>
+                    <input type="range" id="slider-angle" min="0" max="360" step="1" value="270" class="w-full">
+                    <div class="flex justify-between text-xs text-slate-400 font-medium mt-1.5">
+                        <span>0°</span>
+                        <span>90°</span>
+                        <span>180°</span>
+                        <span>270°</span>
+                        <span>360° (повне тіло)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: Вибір фігури, розміри та формули -->
+            <div class="lg:col-span-4 flex flex-col gap-4">
+                
+                <!-- 1. Вибір плоскої фігури -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">1. Плоска фігура (твірна)</h2>
+                    <div class="grid grid-cols-1 gap-2" id="shape-selector">
+                        <button data-shape="cylinder" class="shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-semibold text-sm transition-all flex items-center justify-between">
+                            <span>Прямокутник</span>
+                            <span class="text-xs font-medium text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">Циліндр</span>
+                        </button>
+                        <button data-shape="cone" class="shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-all flex items-center justify-between">
+                            <span>Прямокутний трикутник</span>
+                            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Конус</span>
+                        </button>
+                        <button data-shape="frustum" class="shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-all flex items-center justify-between">
+                            <span>Прямокутна трапеція</span>
+                            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Зрізаний конус</span>
+                        </button>
+                        <button data-shape="sphere" class="shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-all flex items-center justify-between">
+                            <span>Півколо</span>
+                            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Куля / Сфера</span>
+                        </button>
+                        <button data-shape="bicone" class="shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-all flex items-center justify-between">
+                            <span>Рівнобедрений трикутник</span>
+                            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Біконус («дзиґа»)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Параметри фігури -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">2. Розміри (в умовних од.)</h2>
+                    <div class="space-y-4">
+                        <!-- Радіус R -->
+                        <div id="ctrl-R">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium text-slate-700">Радіус <span class="font-bold text-slate-900">R</span></span>
+                                <span id="val-R" class="font-bold text-blue-600 tabular-nums">3.0</span>
+                            </div>
+                            <input type="range" id="slider-R" min="1.0" max="5.0" step="0.5" value="3.0" class="w-full">
+                        </div>
+
+                        <!-- Верхній радіус r (тільки для трапеції) -->
+                        <div id="ctrl-r" class="hidden">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium text-slate-700">Верхній радіус <span class="font-bold text-slate-900">r</span></span>
+                                <span id="val-r" class="font-bold text-blue-600 tabular-nums">1.5</span>
+                            </div>
+                            <input type="range" id="slider-r" min="0.5" max="4.0" step="0.5" value="1.5" class="w-full">
+                        </div>
+
+                        <!-- Висота H -->
+                        <div id="ctrl-H">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium text-slate-700">Висота <span class="font-bold text-slate-900">H</span></span>
+                                <span id="val-H" class="font-bold text-blue-600 tabular-nums">5.0</span>
+                            </div>
+                            <input type="range" id="slider-H" min="2.0" max="7.0" step="0.5" value="5.0" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Формули та розрахунки -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">3. Формули та обчислення</h2>
+                    <p id="solid-desc" class="text-xs text-slate-500 mb-3 leading-relaxed">
+                        Утворюється обертанням прямокутника навколо однієї з його сторін.
+                    </p>
+                    <div id="formulas-container" class="space-y-2.5 text-sm">
+                        <!-- Динамічно заповнюється JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: МІНІ-ТЕСТ / ЗАВДАННЯ -->
+        <section id="view-quiz" class="hidden max-w-3xl mx-auto animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Міні-тест: Тіла обертання</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Перевірте свої знання геометрії 11 класу (5 завдань)</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 px-4 py-2 rounded-xl text-center">
+                        <div class="text-xs text-blue-600 font-semibold uppercase">Результат</div>
+                        <div id="quiz-score" class="text-xl font-extrabold text-blue-800">0 / 5</div>
+                    </div>
+                </div>
+
+                <div id="quiz-questions" class="space-y-6">
+                    <!-- Питання генеруються через JS -->
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <button id="btn-reset-quiz" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all">
+                        Пройти тест заново
+                    </button>
+                    <button id="btn-back-to-lab" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all">
+                        Повернутися до 3D-конструктора
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           1. СТАН ДОДАТКА ТА КОНФІГУРАЦІЯ ФІГУР
+           ===================================================================== */
+        const state = {
+            shape: 'cylinder', // cylinder | cone | frustum | sphere | bicone
+            R: 3.0,
+            r: 1.5,
+            H: 5.0,
+            angle: 270,        // градуси [0..360]
+            isAnimating: false,
+            animId: null
+        };
+
+        const shapeMeta = {
+            cylinder: {
+                name: 'Циліндр',
+                desc: 'Утворюється при обертанні прямокутника навколо однієї з його сторін. Висота H дорівнює цій стороні, а радіус R — другій стороні.',
+                hasR: true, hasr: false, hasH: true
+            },
+            cone: {
+                name: 'Конус',
+                desc: 'Утворюється при обертанні прямокутного трикутника навколо одного з його катетів (висоти H). Другий катет стає радіусом R.',
+                hasR: true, hasr: false, hasH: true
+            },
+            frustum: {
+                name: 'Зрізаний конус',
+                desc: 'Утворюється при обертанні прямокутної трапеції навколо бічної сторони, перпендикулярної до основ.',
+                hasR: true, hasr: true, hasH: true
+            },
+            sphere: {
+                name: 'Куля (сфера)',
+                desc: 'Утворюється при обертанні півкола навколо його діаметра. Усі точки сфери рівновіддалені від центру на відстань R.',
+                hasR: true, hasr: false, hasH: false
+            },
+            bicone: {
+                name: 'Біконус («дзиґа»)',
+                desc: 'Утворюється при обертанні рівнобедреного трикутника навколо його основи. Складається з двох однакових конусів зі спільною основою.',
+                hasR: true, hasr: false, hasH: true
+            }
+        };
+
+        /* =====================================================================
+           2. ІНІЦІАЛІЗАЦІЯ THREE.JS СЦЕНИ
+           ===================================================================== */
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf1f5f9);
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        // Сферичні координати для зручного обертання камери
+        const camSpherical = { radius: 13, theta: 0.75, phi: 1.1 };
+
+        function updateCameraPosition() {
+            camera.position.x = camSpherical.radius * Math.sin(camSpherical.phi) * Math.sin(camSpherical.theta);
+            camera.position.y = camSpherical.radius * Math.cos(camSpherical.phi);
+            camera.position.z = camSpherical.radius * Math.sin(camSpherical.phi) * Math.cos(camSpherical.theta);
+            camera.lookAt(0, 0, 0);
+        }
+        updateCameraPosition();
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Освітлення
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.75);
+        dirLight1.position.set(10, 15, 10);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.4);
+        dirLight2.position.set(-10, -5, -10);
+        scene.add(dirLight2);
+
+        // Сітка координат (горизонтальна площина)
+        const gridHelper = new THREE.GridHelper(16, 16, 0xcbd5e1, 0xe2e8f0);
+        gridHelper.position.y = -4;
+        scene.add(gridHelper);
+
+        // Вісь обертання (вертикальна помаранчева лінія)
+        const axisMaterial = new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 3 });
+        const axisGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, -5.2, 0),
+            new THREE.Vector3(0, 5.2, 0)
+        ]);
+        const axisLine = new THREE.Line(axisGeo, axisMaterial);
+        scene.add(axisLine);
+
+        // Наконечник стрілки на осі обертання
+        const arrowCone = new THREE.Mesh(
+            new THREE.ConeGeometry(0.18, 0.5, 16),
+            new THREE.MeshBasicMaterial({ color: 0xf97316 })
+        );
+        arrowCone.position.set(0, 5.2, 0);
+        scene.add(arrowCone);
+
+        // Група для 3D-тіла та плоскої фігури
+        const solidGroup = new THREE.Group();
+        scene.add(solidGroup);
+
+        let solidMesh = null;
+        let wireMesh = null;
+        let profileMesh = null;
+        let profileEdge = null;
+
+        /* =====================================================================
+           3. ПОБУДОВА ТОЧОК ПРОФІЛЮ ТА 3D-ГЕОМЕТРІЇ
+           ===================================================================== */
+        function getProfilePoints() {
+            const { shape, R, r, H } = state;
+            const halfH = H / 2;
+            const pts = [];
+
+            if (shape === 'cylinder') {
+                // Прямокутник у площині XY (x >= 0)
+                pts.push(new THREE.Vector2(0.001, -halfH));
+                pts.push(new THREE.Vector2(R, -halfH));
+                pts.push(new THREE.Vector2(R, halfH));
+                pts.push(new THREE.Vector2(0.001, halfH));
+            } else if (shape === 'cone') {
+                // Прямокутний трикутник
+                pts.push(new THREE.Vector2(0.001, -halfH));
+                pts.push(new THREE.Vector2(R, -halfH));
+                pts.push(new THREE.Vector2(0.001, halfH));
+            } else if (shape === 'frustum') {
+                // Прямокутна трапеція (обмежуємо r < R для коректного відображення)
+                const safeR = Math.max(R, 1.0);
+                const safer = Math.min(r, safeR - 0.5);
+                pts.push(new THREE.Vector2(0.001, -halfH));
+                pts.push(new THREE.Vector2(safeR, -halfH));
+                pts.push(new THREE.Vector2(safer, halfH));
+                pts.push(new THREE.Vector2(0.001, halfH));
+            } else if (shape === 'sphere') {
+                // Півколо
+                const segs = 32;
+                for (let i = 0; i <= segs; i++) {
+                    const a = -Math.PI / 2 + (Math.PI * i) / segs;
+                    const x = Math.max(0.001, Math.cos(a) * R);
+                    const y = Math.sin(a) * R;
+                    pts.push(new THREE.Vector2(x, y));
+                }
+            } else if (shape === 'bicone') {
+                // Рівнобедрений трикутник навколо основи
+                pts.push(new THREE.Vector2(0.001, -halfH));
+                pts.push(new THREE.Vector2(R, 0));
+                pts.push(new THREE.Vector2(0.001, halfH));
+            }
+            return pts;
+        }
+
+        function rebuildGeometry() {
+            // Очищаємо попередні меші
+            while (solidGroup.children.length > 0) {
+                const obj = solidGroup.children[0];
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) obj.material.dispose();
+                solidGroup.remove(obj);
+            }
+
+            const pts = getProfilePoints();
+            const rad = (state.angle * Math.PI) / 180;
+
+            // 1. Тіло обертання (LatheGeometry)
+            if (state.angle > 1) {
+                const segments = Math.max(3, Math.ceil((state.angle / 360) * 64));
+                const latheGeo = new THREE.LatheGeometry(pts, segments, 0, rad);
+
+                // Напівпрозора поверхня
+                const solidMat = new THREE.MeshPhongMaterial({
+                    color: 0x3b82f6,
+                    transparent: true,
+                    opacity: 0.55,
+                    side: THREE.DoubleSide,
+                    shininess: 60
+                });
+                solidMesh = new THREE.Mesh(latheGeo, solidMat);
+                solidGroup.add(solidMesh);
+
+                // Тонка сітка-каркас для об'єму
+                const wireMat = new THREE.MeshBasicMaterial({
+                    color: 0x1d4ed8,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.18
+                });
+                wireMesh = new THREE.Mesh(latheGeo, wireMat);
+                solidGroup.add(wireMesh);
+            }
+
+            // 2. Плоска фігура (яка рухається на передньому краї обертання)
+            const shape2D = new THREE.Shape();
+            shape2D.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) {
+                shape2D.lineTo(pts[i].x, pts[i].y);
+            }
+            shape2D.closePath();
+
+            const profileGeo = new THREE.ShapeGeometry(shape2D);
+            const profileMat = new THREE.MeshBasicMaterial({
+                color: 0x2563eb,
+                transparent: true,
+                opacity: 0.85,
+                side: THREE.DoubleSide
+            });
+            profileMesh = new THREE.Mesh(profileGeo, profileMat);
+
+            // Яскравий контур плоскої фігури
+            const edgeGeo = new THREE.EdgesGeometry(profileGeo);
+            const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a, linewidth: 2 });
+            profileEdge = new THREE.LineSegments(edgeGeo, edgeMat);
+            profileMesh.add(profileEdge);
+
+            // Повертаємо плоску фігуру на поточний кут
+            profileMesh.rotation.y = rad - Math.PI / 2;
+            solidGroup.add(profileMesh);
+
+            updateFormulasUI();
+        }
+
+        /* =====================================================================
+           4. ОНОВЛЕННЯ ФОРМУЛ ТА ОБЧИСЛЕНЬ
+           ===================================================================== */
+        function fmt(num) {
+            return num.toFixed(2).replace(/\.00$/, '');
+        }
+
+        function updateFormulasUI() {
+            const { shape, R, r, H } = state;
+            const meta = shapeMeta[shape];
+            document.getElementById('badge-solid-name').textContent = meta.name;
+            document.getElementById('solid-desc').textContent = meta.desc;
+
+            // Показ/приховування повзунків
+            document.getElementById('ctrl-R').classList.toggle('hidden', !meta.hasR);
+            document.getElementById('ctrl-r').classList.toggle('hidden', !meta.hasr);
+            document.getElementById('ctrl-H').classList.toggle('hidden', !meta.hasH);
+
+            const box = document.getElementById('formulas-container');
+            let html = '';
+
+            if (shape === 'cylinder') {
+                const S_b = 2 * Math.PI * R * H;
+                const S_p = 2 * Math.PI * R * (R + H);
+                const V = Math.PI * R * R * H;
+                html = `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>біч</sub> = 2πRH</span>
+                        <span class="font-bold text-slate-900">${fmt(S_b)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>повн</sub> = 2πR(R + H)</span>
+                        <span class="font-bold text-slate-900">${fmt(S_p)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+                        <span class="math-formula text-blue-800 font-semibold">V = πR²H</span>
+                        <span class="font-bold text-blue-900">${fmt(V)} од³</span>
+                    </div>
+                `;
+            } else if (shape === 'cone') {
+                const l = Math.sqrt(R * R + H * H);
+                const S_b = Math.PI * R * l;
+                const S_p = Math.PI * R * (R + l);
+                const V = (1 / 3) * Math.PI * R * R * H;
+                html = `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">l = √(R² + H²)</span>
+                        <span class="font-bold text-slate-900">${fmt(l)} од</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>біч</sub> = πRl</span>
+                        <span class="font-bold text-slate-900">${fmt(S_b)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>повн</sub> = πR(R + l)</span>
+                        <span class="font-bold text-slate-900">${fmt(S_p)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+                        <span class="math-formula text-blue-800 font-semibold">V = ⅓πR²H</span>
+                        <span class="font-bold text-blue-900">${fmt(V)} од³</span>
+                    </div>
+                `;
+            } else if (shape === 'frustum') {
+                const safeR = Math.max(R, 1.0);
+                const safer = Math.min(r, safeR - 0.5);
+                const l = Math.sqrt((safeR - safer) ** 2 + H * H);
+                const S_b = Math.PI * (safeR + safer) * l;
+                const V = (1 / 3) * Math.PI * H * (safeR * safeR + safeR * safer + safer * safer);
+                html = `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">l = √((R - r)² + H²)</span>
+                        <span class="font-bold text-slate-900">${fmt(l)} од</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>біч</sub> = π(R + r)l</span>
+                        <span class="font-bold text-slate-900">${fmt(S_b)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+                        <span class="math-formula text-blue-800 font-semibold">V = ⅓πH(R² + Rr + r²)</span>
+                        <span class="font-bold text-blue-900">${fmt(V)} од³</span>
+                    </div>
+                `;
+            } else if (shape === 'sphere') {
+                const S = 4 * Math.PI * R * R;
+                const V = (4 / 3) * Math.PI * R * R * R;
+                html = `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>сфери</sub> = 4πR²</span>
+                        <span class="font-bold text-slate-900">${fmt(S)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+                        <span class="math-formula text-blue-800 font-semibold">V<sub>кулі</sub> = ⁴⁄₃πR³</span>
+                        <span class="font-bold text-blue-900">${fmt(V)} од³</span>
+                    </div>
+                `;
+            } else if (shape === 'bicone') {
+                const hHalf = H / 2;
+                const l = Math.sqrt(R * R + hHalf * hHalf);
+                const S = 2 * Math.PI * R * l;
+                const V = (1 / 3) * Math.PI * R * R * H;
+                html = `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <span class="math-formula text-slate-700">S<sub>повн</sub> = 2πRl</span>
+                        <span class="font-bold text-slate-900">${fmt(S)} од²</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+                        <span class="math-formula text-blue-800 font-semibold">V = ⅓πR²H</span>
+                        <span class="font-bold text-blue-900">${fmt(V)} од³</span>
+                    </div>
+                `;
+            }
+            box.innerHTML = html;
+        }
+
+        /* =====================================================================
+           5. ІНТЕРАКТИВНЕ ОБЕРТАННЯ КАМЕРИ (МИША + ДОТИК)
+           ===================================================================== */
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+
+        function startDrag(x, y) {
+            isDragging = true;
+            prevX = x;
+            prevY = y;
+        }
+        function moveDrag(x, y) {
+            if (!isDragging) return;
+            const dx = x - prevX;
+            const dy = y - prevY;
+            camSpherical.theta -= dx * 0.008;
+            camSpherical.phi = Math.max(0.2, Math.min(Math.PI - 0.2, camSpherical.phi - dy * 0.008));
+            prevX = x;
+            prevY = y;
+            updateCameraPosition();
+        }
+        function endDrag() {
+            isDragging = false;
+        }
+
+        container.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+
+        container.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        container.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        container.addEventListener('touchend', endDrag);
+
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            camSpherical.radius = Math.max(6, Math.min(22, camSpherical.radius + e.deltaY * 0.01));
+            updateCameraPosition();
+        }, { passive: false });
+
+        // Адаптація розміру полотна
+        window.addEventListener('resize', () => {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w > 0 && h > 0) {
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        });
+
+        /* =====================================================================
+           6. ОБРОБНИКИ ЕЛЕМЕНТІВ КЕРУВАННЯ
+           ===================================================================== */
+        const sliderAngle = document.getElementById('slider-angle');
+        const angleDisplay = document.getElementById('angle-display');
+        const btnAnimate = document.getElementById('btn-animate');
+        const btnReset = document.getElementById('btn-reset');
+
+        sliderAngle.addEventListener('input', (e) => {
+            state.angle = parseInt(e.target.value, 10);
+            angleDisplay.textContent = `${state.angle}°`;
+            rebuildGeometry();
+        });
+
+        document.getElementById('slider-R').addEventListener('input', (e) => {
+            state.R = parseFloat(e.target.value);
+            document.getElementById('val-R').textContent = state.R.toFixed(1);
+            rebuildGeometry();
+        });
+        document.getElementById('slider-r').addEventListener('input', (e) => {
+            state.r = parseFloat(e.target.value);
+            document.getElementById('val-r').textContent = state.r.toFixed(1);
+            rebuildGeometry();
+        });
+        document.getElementById('slider-H').addEventListener('input', (e) => {
+            state.H = parseFloat(e.target.value);
+            document.getElementById('val-H').textContent = state.H.toFixed(1);
+            rebuildGeometry();
+        });
+
+        // Вибір форми
+        document.querySelectorAll('.shape-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.shape-btn').forEach(b => {
+                    b.className = 'shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-all flex items-center justify-between';
+                    b.querySelector('span:last-child').className = 'text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md';
+                });
+                btn.className = 'shape-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-semibold text-sm transition-all flex items-center justify-between';
+                btn.querySelector('span:last-child').className = 'text-xs font-medium text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md';
+
+                state.shape = btn.dataset.shape;
+                rebuildGeometry();
+            });
+        });
+
+        // Анімація обертання
+        function toggleAnimation(forceState) {
+            state.isAnimating = typeof forceState === 'boolean' ? forceState : !state.isAnimating;
+            document.getElementById('icon-play').classList.toggle('hidden', state.isAnimating);
+            document.getElementById('icon-pause').classList.toggle('hidden', !state.isAnimating);
+            document.getElementById('text-animate').textContent = state.isAnimating ? 'Пауза' : 'Анімувати';
+            if (state.isAnimating && state.angle >= 360) {
+                state.angle = 0;
+            }
+        }
+
+        btnAnimate.addEventListener('click', () => toggleAnimation());
+        btnReset.addEventListener('click', () => {
+            toggleAnimation(false);
+            state.angle = 0;
+            sliderAngle.value = 0;
+            angleDisplay.textContent = '0°';
+            rebuildGeometry();
+        });
+
+        // Головний цикл рендерингу
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            if (state.isAnimating) {
+                state.angle = (state.angle + 2);
+                if (state.angle >= 360) {
+                    state.angle = 360;
+                    toggleAnimation(false);
+                }
+                sliderAngle.value = state.angle;
+                angleDisplay.textContent = `${state.angle}°`;
+                rebuildGeometry();
+            }
+            renderer.render(scene, camera);
+        }
+
+        /* =====================================================================
+           7. ПЕРЕМИКАЧ ВКЛАДОК ТА МІНІ-ТЕСТ (5 ЗАВДАНЬ)
+           ===================================================================== */
+        const tabLab = document.getElementById('tab-lab');
+        const tabQuiz = document.getElementById('tab-quiz');
+        const viewLab = document.getElementById('view-lab');
+        const viewQuiz = document.getElementById('view-quiz');
+
+        function switchTab(tab) {
+            if (tab === 'lab') {
+                viewLab.classList.remove('hidden');
+                viewQuiz.classList.add('hidden');
+                tabLab.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm';
+                tabQuiz.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+                // Оновлюємо розмір Canvas
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+            } else {
+                viewLab.classList.add('hidden');
+                viewQuiz.classList.remove('hidden');
+                tabQuiz.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm flex items-center gap-1.5';
+                tabLab.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+        }
+
+        tabLab.addEventListener('click', () => switchTab('lab'));
+        tabQuiz.addEventListener('click', () => switchTab('quiz'));
+        document.getElementById('btn-back-to-lab').addEventListener('click', () => switchTab('lab'));
+
+        const quizData = [
+            {
+                q: 'Яке тіло обертання утвориться при обертанні прямокутного трикутника навколо одного з його катетів?',
+                options: ['Циліндр', 'Конус', 'Зрізаний конус', 'Куля'],
+                correct: 1,
+                explanation: 'При обертанні прямокутного трикутника навколо катета інший катет описує круг (основу), а гіпотенуза — бічну поверхню конуса.'
+            },
+            {
+                q: 'Прямокутник зі сторонами 3 см і 5 см обертається навколо більшої сторони (5 см). Чому дорівнює об’єм утвореного циліндра?',
+                options: ['15π см³', '45π см³', '75π см³', '30π см³'],
+                correct: 1,
+                explanation: 'Вісь обертання — більша сторона, тому висота H = 5 см, а радіус основи R = 3 см. Об’єм V = πR²H = π · 3² · 5 = 45π см³.'
+            },
+            {
+                q: 'Яку плоску фігуру потрібно обертати навколо її бічної сторони (перпендикулярної до основ), щоб отримати зрізаний конус?',
+                options: ['Рівнобедрений трикутник', 'Прямокутну трапецію', 'Паралелограм', 'Ромб'],
+                correct: 1,
+                explanation: 'Саме прямокутна трапеція при обертанні навколо перпендикулярної бічної сторони утворює зрізаний конус із радіусами основ R і r.'
+            },
+            {
+                q: 'Півколо радіусом 3 см обертається навколо свого діаметра. Знайдіть площу поверхні утвореної сфери.',
+                options: ['12π см²', '24π см²', '36π см²', '9π см²'],
+                correct: 2,
+                explanation: 'Площа сфери обчислюється за формулою S = 4πR² = 4π · 3² = 36π см².'
+            },
+            {
+                q: 'Яке тіло утвориться при обертанні рівнобедреного трикутника навколо його основи?',
+                options: ['Один конус', 'Циліндр', 'Два рівних конуси зі спільною основою (біконус)', 'Зрізаний конус'],
+                correct: 2,
+                explanation: 'Висота, проведена до основи, описує спільне кругле підніжжя, а дві бічні сторони утворюють бічні поверхні двох однакових конусів.'
+            }
+        ];
+
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-questions');
+            container.innerHTML = '';
+            userAnswers = {};
+            updateQuizScore();
+
+            quizData.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/50';
+                card.innerHTML = `
+                    <div class="font-semibold text-slate-900 mb-3">${idx + 1}. ${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="q-opts-${idx}">
+                        ${item.options.map((opt, optIdx) => `
+                            <button data-q="${idx}" data-opt="${optIdx}" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 text-sm text-slate-700 font-medium transition-all">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${idx}" class="hidden mt-3 p-3 rounded-xl text-xs leading-relaxed"></div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.querySelectorAll('.quiz-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const qIdx = parseInt(btn.dataset.q, 10);
+                    const optIdx = parseInt(btn.dataset.opt, 10);
+                    if (userAnswers[qIdx] !== undefined) return; // вже відповіли
+
+                    userAnswers[qIdx] = optIdx;
+                    const qItem = quizData[qIdx];
+                    const isCorrect = optIdx === qItem.correct;
+
+                    const optsWrap = document.getElementById(`q-opts-${qIdx}`);
+                    optsWrap.querySelectorAll('button').forEach((b, i) => {
+                        b.disabled = true;
+                        b.classList.remove('hover:border-blue-400');
+                        if (i === qItem.correct) {
+                            b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-semibold';
+                        } else if (i === optIdx && !isCorrect) {
+                            b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm font-semibold';
+                        } else {
+                            b.className = 'text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-sm';
+                        }
+                    });
+
+                    const expBox = document.getElementById(`q-exp-${qIdx}`);
+                    expBox.classList.remove('hidden');
+                    expBox.className = `mt-3 p-3 rounded-xl text-xs leading-relaxed ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+                    expBox.innerHTML = `<strong>${isCorrect ? 'Правильно!' : 'Помилка.'}</strong> ${qItem.explanation}`;
+
+                    updateQuizScore();
+                });
+            });
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            Object.keys(userAnswers).forEach(qIdx => {
+                if (userAnswers[qIdx] === quizData[qIdx].correct) score++;
+            });
+            document.getElementById('quiz-score').textContent = `${score} / ${quizData.length}`;
+        }
+
+        document.getElementById('btn-reset-quiz').addEventListener('click', renderQuiz);
+
+        // Запуск після завантаження вікна
+        window.onload = function () {
+            rebuildGeometry();
+            renderQuiz();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>
