@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Первісна та її властивості • 11 клас (за програмою Істера)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for math formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* Clean custom styling for math blocks, drag states, and print */
+    .math-chip {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .math-chip:hover {
+      transform: translateY(-1px);
+    }
+    .dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+    .drag-over {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .selected-chip {
+      ring: 2px;
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand Title -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+            ∫
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              Первісна та її властивості • 11 клас (за програмою Істера)
+            </h1>
+            <p class="text-xs text-slate-500">
+              Інтерактивний тренажер, вправи Drag-and-Drop та довідник формул
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabs + Progress + Reset -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist" aria-label="Розділи">
+            <button id="tab-trainer" role="tab" aria-selected="true"
+              class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"
+              onclick="switchTab('trainer')">
+              Тренажер обчислення первісних
+            </button>
+            <button id="tab-dnd" role="tab" aria-selected="false"
+              class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+              onclick="switchTab('dnd')">
+              Вправи Drag-and-Drop
+            </button>
+            <button id="tab-cheat" role="tab" aria-selected="false"
+              class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+              onclick="switchTab('cheat')">
+              Шпаргалка формул
+            </button>
+          </nav>
+
+          <!-- Overall Progress -->
+          <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-xs font-medium text-slate-600">Прогрес:</span>
+            <div class="w-20 sm:w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="overall-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="overall-progress-text" class="text-xs font-bold text-indigo-700">0%</span>
+          </div>
+
+          <!-- Reset Button -->
+          <button type="button" onclick="openResetModal()"
+            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+            Скинути
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast / Message Box -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== SECTION 1: TRAINER ==================== -->
+    <section id="section-trainer" class="space-y-6">
+      <!-- Variant Controls Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="variant-select" class="text-sm font-semibold text-slate-700">Варіант:</label>
+            <select id="variant-select" onchange="selectVariant(Number(this.value))"
+              class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </select>
+
+            <button type="button" onclick="generateNextVariant()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              Згенерувати наступний варіант
+            </button>
+
+            <button type="button" onclick="randomVariant()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-semibold transition">
+              Випадковий варіант
+            </button>
+
+            <button type="button" onclick="window.print()"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm font-semibold transition">
+              Друк варіанту
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div id="variant-score-badge" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-bold border border-slate-200">
+              Бали: 0 / 10
+            </div>
+            <button type="button" onclick="checkAllTasks()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              Перевірити весь варіант
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+          <span id="variant-seed-info">Детермінований генератор • Доступно 21 варіант (Варіант 1 — базовий, Варіанти 2–21 — генерація)</span>
+          <span>Порада: для степенів використовуйте <code class="bg-slate-100 px-1.5 py-0.5 rounded">^</code>, для дробів — <code class="bg-slate-100 px-1.5 py-0.5 rounded">/</code>, сталу інтегрування можна вказувати як <code class="bg-slate-100 px-1.5 py-0.5 rounded">+ C</code> або <code class="bg-slate-100 px-1.5 py-0.5 rounded">+ c</code>.</span>
+        </div>
+      </div>
+
+      <!-- Print Header (visible only when printing) -->
+      <div class="hidden print:block mb-4">
+        <h2 id="print-variant-title" class="text-xl font-bold text-slate-900"></h2>
+        <p class="text-sm text-slate-600">Прізвище, ім'я: _______________________ Дата: _____________</p>
+      </div>
+
+      <!-- Tasks Container -->
+      <div id="tasks-container" class="space-y-4"></div>
+
+      <!-- Variant Summary Card -->
+      <div id="variant-summary" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm p-5 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Підсумок варіанту</h3>
+            <p id="summary-text" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div id="summary-grade" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-base border border-indigo-200 text-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: DRAG & DROP ==================== -->
+    <section id="section-dnd" class="hidden space-y-6">
+      <!-- DnD Header & Score -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Інтерактивні вправи Drag-and-Drop</h2>
+          <p class="text-sm text-slate-500">
+            Перетягуйте картки мишею або натисніть на картку, а потім на цільовий слот (зручно для планшетів та смартфонів).
+          </p>
+        </div>
+        <div id="dnd-total-score" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-sm border border-indigo-200 shrink-0">
+          Загальний бал DnD: 0 / 16
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Вправа 1 • 6 балів</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Функція — Загальний вигляд первісної</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Перетягніть 6 формул первісних у відповідні слоти біля f(x).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkDndExercise(1)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Перевірити вправу</button>
+            <button type="button" onclick="shuffleDndExercise(1)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">Перемішати</button>
+            <button type="button" onclick="revealDndExercise(1)" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">Показати відповіді</button>
+          </div>
+        </div>
+
+        <div id="dnd-bank-1" class="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 min-h-[60px]"></div>
+        <div id="dnd-slots-1" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="dnd-feedback-1" class="text-sm font-medium hidden"></div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Вправа 2 • 4 бали</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Властивості та правила первісної</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Заповніть 4 формули властивостей: лінійність, винесення сталого множника, первісна від f(kx+b), єдиність з точністю до +C.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkDndExercise(2)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Перевірити вправу</button>
+            <button type="button" onclick="shuffleDndExercise(2)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">Перемішати</button>
+            <button type="button" onclick="revealDndExercise(2)" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">Показати відповіді</button>
+          </div>
+        </div>
+
+        <div id="dnd-bank-2" class="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 min-h-[60px]"></div>
+        <div id="dnd-slots-2" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="dnd-feedback-2" class="text-sm font-medium hidden"></div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Вправа 3 • 6 балів</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Сортування: Істина чи Типова помилка (Істер)</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Розподіліть 6 тверджень у кошики «Істинні властивості» та «Хибні / пастки».</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkDndExercise(3)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Перевірити вправу</button>
+            <button type="button" onclick="shuffleDndExercise(3)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">Перемішати</button>
+            <button type="button" onclick="revealDndExercise(3)" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">Показати відповіді</button>
+          </div>
+        </div>
+
+        <div id="dnd-bank-3" class="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 min-h-[60px]"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="dnd-bucket-true" data-bucket="true"
+            class="dnd-dropzone rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-4 min-h-[190px] flex flex-col gap-2.5 transition">
+            <div class="flex items-center justify-between border-b border-emerald-200 pb-2">
+              <span class="font-bold text-emerald-800 text-sm">✓ Істинні властивості</span>
+              <span id="bucket-count-true" class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div class="bucket-items flex flex-col gap-2 flex-1"></div>
+          </div>
+
+          <div id="dnd-bucket-false" data-bucket="false"
+            class="dnd-dropzone rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/40 p-4 min-h-[190px] flex flex-col gap-2.5 transition">
+            <div class="flex items-center justify-between border-b border-rose-200 pb-2">
+              <span class="font-bold text-rose-800 text-sm">✕ Хибні / пастки</span>
+              <span id="bucket-count-false" class="text-xs font-semibold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div class="bucket-items flex flex-col gap-2 flex-1"></div>
+          </div>
+        </div>
+        <div id="dnd-feedback-3" class="text-sm font-medium hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: CHEAT SHEET ==================== -->
+    <section id="section-cheat" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-lg font-bold text-slate-900">Шпаргалка формул (за програмою О. С. Істера)</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Функцію <span class="math-inline" data-tex="F(x)"></span> називають первісною для функції <span class="math-inline" data-tex="f(x)"></span> на проміжку <span class="math-inline" data-tex="I"></span>, якщо для всіх <span class="math-inline" data-tex="x \in I"></span> виконується <span class="math-inline" data-tex="F'(x) = f(x)"></span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Table 1: Basic Antiderivatives -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Таблиця основних первісних</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/70 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Функція <span class="math-inline" data-tex="f(x)"></span></th>
+                  <th class="px-4 py-3">Загальний вигляд первісної <span class="math-inline" data-tex="F(x)"></span></th>
+                </tr>
+              </thead>
+              <tbody id="cheat-table-formulas" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: Properties -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Основні властивості та правила</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/70 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Правило</th>
+                  <th class="px-4 py-3">Формула / пояснення</th>
+                </tr>
+              </thead>
+              <tbody id="cheat-table-props" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Скинути весь прогрес?</h3>
+      <p class="text-sm text-slate-600">
+        Будуть очищені ваші відповіді у всіх 21 варіантах тренажера, результати вправ Drag-and-Drop та збережені дані у браузері.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Скасувати
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+          Так, скинути
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CONSTANTS & STORAGE STATE
+       ========================================================================== */
+    const STORAGE_KEY = 'ister11_pervisna_state_v1';
+    const TOTAL_VARIANTS = 21;
+    const TASKS_PER_VARIANT = 10;
+
+    const QUICK_SYMBOLS = [
+      { label: 'x²', insert: 'x^2' },
+      { label: 'x³', insert: 'x^3' },
+      { label: '√x', insert: 'sqrt(x)' },
+      { label: 'sin', insert: 'sin(x)' },
+      { label: 'cos', insert: 'cos(x)' },
+      { label: 'tg', insert: 'tg(x)' },
+      { label: 'e^x', insert: 'e^x' },
+      { label: 'ln|x|', insert: 'ln|x|' },
+      { label: '+ C', insert: ' + C' },
+      { label: '/', insert: '/' },
+      { label: '^', insert: '^' },
+    ];
+
+    const CHEAT_FORMULAS = [
+      { f: 'k \\text{ (стала)}', F: 'kx + C' },
+      { f: 'x^n \\; (n \\neq -1)', F: '\\frac{x^{n+1}}{n+1} + C' },
+      { f: '\\frac{1}{x}', F: '\\ln|x| + C' },
+      { f: '\\frac{1}{\\sqrt{x}}', F: '2\\sqrt{x} + C' },
+      { f: 'e^x', F: 'e^x + C' },
+      { f: 'a^x \\; (a > 0, a \\neq 1)', F: '\\frac{a^x}{\\ln a} + C' },
+      { f: '\\sin x', F: '-\\cos x + C' },
+      { f: '\\cos x', F: '\\sin x + C' },
+      { f: '\\frac{1}{\\cos^2 x}', F: '\\operatorname{tg} x + C' },
+      { f: '\\frac{1}{\\sin^2 x}', F: '-\\operatorname{ctg} x + C' },
+    ];
+
+    const CHEAT_PROPS = [
+      { rule: 'Єдиність з точністю до C', tex: 'F_2(x) = F_1(x) + C' },
+      { rule: 'Винесення сталого множника', tex: '\\text{Якщо } F \\text{ для } f, \\text{ то } kF \\text{ для } kf' },
+      { rule: 'Лінійність (сума / різниця)', tex: 'F_1(x) \\pm F_2(x) \\text{ для } f_1(x) \\pm f_2(x)' },
+      { rule: 'Лінійна заміна аргументу', tex: '\\text{Якщо } F \\text{ для } f, \\text{ то } \\frac{1}{k}F(kx+b) \\text{ для } f(kx+b)' },
+      { rule: 'Конкретна первісна', tex: 'F(x_0) = y_0 \\Rightarrow C = y_0 - F_0(x_0)' },
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'trainer',
+      currentVariant: 1,
+      unlockedVariants: 1,
+      trainerAnswers: {},     // key: `${variant}-${taskId}` -> string
+      trainerChecked: {},     // key: `${variant}-${taskId}` -> { isCorrect, userAnswer }
+      trainerHints: {},       // key: `${variant}-${taskId}` -> boolean
+      dnd: {
+        ex1: { placements: {}, checked: null, revealed: false },
+        ex2: { placements: {}, checked: null, revealed: false },
+        ex3: { buckets: { true: [], false: [] }, checked: null, revealed: false },
+      }
+    };
+
+    let state = loadState();
+    let selectedDndItem = null; // { sourceType: 'bank'|'slot'|'bucket', ex, itemId, fromSlot?, fromBucket? }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          dnd: {
+            ex1: { ...structuredClone(DEFAULT_STATE.dnd.ex1), ...(parsed.dnd?.ex1 || {}) },
+            ex2: { ...structuredClone(DEFAULT_STATE.dnd.ex2), ...(parsed.dnd?.ex2 || {}) },
+            ex3: { ...structuredClone(DEFAULT_STATE.dnd.ex3), ...(parsed.dnd?.ex3 || {}) },
+          }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    /* ==========================================================================
+       2. DETERMINISTIC PRNG (SEEDED)
+       ========================================================================== */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randInt(rng, min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+
+    function pick(rng, arr) {
+      return arr[Math.floor(rng() * arr.length)];
+    }
+
+    /* ==========================================================================
+       3. VARIANT & TASK GENERATOR (21 VARIANTS x 10 TASKS)
+       ========================================================================== */
+    function generateVariantTasks(variantNum) {
+      const rng = mulberry32(variantNum * 104729 + 7919);
+
+      // Variant 1 is classic/baseline; Variants 2..21 are deterministically varied
+      const n1 = variantNum === 1 ? 4 : randInt(rng, 2, 7);
+      const c1 = variantNum === 1 ? 7 : randInt(rng, 2, 12);
+
+      const trigType = variantNum === 1 ? 0 : (variantNum % 4);
+      const trigTypes = [
+        {
+          tex: '\\sin x',
+          plain: 'sin(x)',
+          ansTex: '-\\cos x + C',
+          accepted: ['-cos(x)+c', '-cosx+c'],
+          hint: 'Похідна від cos x дорівнює -sin x, тому додаємо знак мінус.',
+          solution: 'Оскільки (\\cos x)\' = -\\sin x, маємо F(x) = -\\cos x + C.'
+        },
+        {
+          tex: '\\cos x',
+          plain: 'cos(x)',
+          ansTex: '\\sin x + C',
+          accepted: ['sin(x)+c', 'sinx+c'],
+          hint: 'Згадайте табличну первісну для cos x.',
+          solution: 'Оскільки (\\sin x)\' = \\cos x, маємо F(x) = \\sin x + C.'
+        },
+        {
+          tex: '\\frac{1}{\\cos^2 x}',
+          plain: '1/cos^2(x)',
+          ansTex: '\\operatorname{tg} x + C',
+          accepted: ['tg(x)+c', 'tan(x)+c', 'tgx+c'],
+          hint: 'Похідна якої тригонометричної функції дорівнює 1/cos²x?',
+          solution: 'Оскільки (\\operatorname{tg} x)\' = \\frac{1}{\\cos^2 x}, маємо F(x) = \\operatorname{tg} x + C.'
+        },
+        {
+          tex: '\\frac{1}{\\sin^2 x}',
+          plain: '1/sin^2(x)',
+          ansTex: '-\\operatorname{ctg} x + C',
+          accepted: ['-ctg(x)+c', '-cot(x)+c', '-ctgx+c'],
+          hint: 'Похідна від ctg x має знак мінус.',
+          solution: 'Оскільки (\\operatorname{ctg} x)\' = -\\frac{1}{\\sin^2 x}, маємо F(x) = -\\operatorname{ctg} x + C.'
+        }
+      ];
+      const trig = trigTypes[trigType];
+
+      const expMode = variantNum % 3;
+      const baseA = pick(rng, [2, 3, 5]);
+      const expTask = expMode === 0
+        ? {
+            tex: 'e^x',
+            ansTex: 'e^x + C',
+            accepted: ['e^x+c', 'exp(x)+c'],
+            hint: 'Експонента e^x є власною похідною і власною первісною.',
+            solution: 'Оскільки (e^x)\' = e^x, маємо F(x) = e^x + C.'
+          }
+        : {
+            tex: `${baseA}^x`,
+            ansTex: `\\frac{${baseA}^x}{\\ln ${baseA}} + C`,
+            accepted: [`${baseA}^x/ln(${baseA})+c`, `${baseA}^x/ln${baseA}+c`],
+            hint: 'Для показникової функції a^x ділимо на ln(a).',
+            solution: `За формулою первісної для a^x: F(x) = \\frac{${baseA}^x}{\\ln ${baseA}} + C.`
+          };
+
+      const kLin = variantNum === 1 ? 3 : randInt(rng, 2, 5);
+      const bLin = variantNum === 1 ? 1 : randInt(rng, 1, 7);
+      const linMode = variantNum % 2;
+      const linTask = linMode === 0
+        ? {
+            tex: `\\cos(${kLin}x + ${bLin})`,
+            ansTex: `\\frac{1}{${kLin}}\\sin(${kLin}x + ${bLin}) + C`,
+            accepted: [
+              `(1/${kLin})*sin(${kLin}x+${bLin})+c`,
+              `sin(${kLin}x+${bLin})/${kLin}+c`,
+              `1/${kLin}*sin(${kLin}x+${bLin})+c`
+            ],
+            hint: 'Застосуйте правило f(kx+b): поділіть первісну на k.',
+            solution: `F(x) = \\frac{1}{${kLin}}\\sin(${kLin}x + ${bLin}) + C.`
+          }
+        : {
+            tex: `e^{${kLin}x - ${bLin}}`,
+            ansTex: `\\frac{1}{${kLin}}e^{${kLin}x - ${bLin}} + C`,
+            accepted: [
+              `(1/${kLin})*e^(${kLin}x-${bLin})+c`,
+              `e^(${kLin}x-${bLin})/${kLin}+c`,
+              `1/${kLin}*e^(${kLin}x-${bLin})+c`
+            ],
+            hint: 'Похідна від e^(kx-b) дає множник k, тому при інтегруванні ділимо на k.',
+            solution: `F(x) = \\frac{1}{${kLin}}e^{${kLin}x - ${bLin}} + C.`
+          };
+
+      const aSum = variantNum === 1 ? 3 : randInt(rng, 2, 6);
+      const bSum = variantNum === 1 ? 2 : randInt(rng, 2, 5);
+      const pSum = variantNum === 1 ? 2 : randInt(rng, 2, 4);
+      const sumAnsTex = `${aSum === 1 ? '' : aSum}\\sin x - \\frac{${bSum}}{${pSum + 1}}x^{${pSum + 1}} + C`;
+      const sumAccepted = [
+        `${aSum}*sin(x)-${bSum}/${pSum + 1}*x^${pSum + 1}+c`,
+        `-${bSum}/${pSum + 1}*x^${pSum + 1}+${aSum}*sin(x)+c`,
+        `${aSum}sin(x)-(${bSum}*x^${pSum + 1})/${pSum + 1}+c`
+      ];
+
+      // Task 10: Specific antiderivative through M(x0; y0)
+      // f(x) = 2x + c0 => F(x) = x^2 + c0*x + C; M(x0; y0) => C = y0 - x0^2 - c0*x0
+      const x0 = variantNum === 1 ? 1 : randInt(rng, 1, 3);
+      const c0 = variantNum === 1 ? 4 : randInt(rng, 2, 6);
+      const Cval = variantNum === 1 ? 2 : randInt(rng, -4, 6);
+      const y0 = x0 * x0 + c0 * x0 + Cval;
+      const c0Sign = c0 >= 0 ? `+ ${c0}` : `- ${Math.abs(c0)}`;
+      const CSign = Cval >= 0 ? `+ ${Cval}` : `- ${Math.abs(Cval)}`;
+      const specAnsTex = `x^2 ${c0Sign}x ${CSign}`;
+      const specAccepted = [
+        `x^2${c0 >= 0 ? '+' : '-'}${Math.abs(c0)}x${Cval >= 0 ? '+' : '-'}${Math.abs(Cval)}`,
+        `${c0 >= 0 ? '+' : '-'}${Math.abs(c0)}x+x^2${Cval >= 0 ? '+' : '-'}${Math.abs(Cval)}`,
+        `x^2${Cval >= 0 ? '+' : '-'}${Math.abs(Cval)}${c0 >= 0 ? '+' : '-'}${Math.abs(c0)}x`
+      ];
+
+      const multK = variantNum === 1 ? 5 : randInt(rng, 2, 8);
+      const invCoeff = variantNum === 1 ? 1 : randInt(rng, 2, 6);
+
+      return [
+        {
+          id: 1,
+          topic: 'Степенева функція',
+          promptTex: `f(x) = x^{${n1}}`,
+          ansTex: `\\frac{x^{${n1 + 1}}}{${n1 + 1}} + C`,
+          accepted: [`x^${n1 + 1}/${n1 + 1}+c`, `(1/${n1 + 1})*x^${n1 + 1}+c`],
+          hint: 'Підвищте показник степеня на 1 і поділіть на новий показник.',
+          solution: `F(x) = \\frac{x^{${n1 + 1}}}{${n1 + 1}} + C.`
+        },
+        {
+          id: 2,
+          topic: 'Стала функція',
+          promptTex: `f(x) = ${c1}`,
+          ansTex: `${c1}x + C`,
+          accepted: [`${c1}x+c`, `c+${c1}x`],
+          hint: 'Похідна від kx дорівнює k.',
+          solution: `F(x) = ${c1}x + C.`
+        },
+        {
+          id: 3,
+          topic: 'Тригонометрична функція',
+          promptTex: `f(x) = ${trig.tex}`,
+          ansTex: trig.ansTex,
+          accepted: trig.accepted,
+          hint: trig.hint,
+          solution: trig.solution
+        },
+        {
+          id: 4,
+          topic: 'Показникова функція',
+          promptTex: `f(x) = ${expTask.tex}`,
+          ansTex: expTask.ansTex,
+          accepted: expTask.accepted,
+          hint: expTask.hint,
+          solution: expTask.solution
+        },
+        {
+          id: 5,
+          topic: 'Логарифмічна первісна',
+          promptTex: `f(x) = ${invCoeff === 1 ? '\\frac{1}{x}' : `\\frac{${invCoeff}}{x}`}`,
+          ansTex: `${invCoeff === 1 ? '' : invCoeff}\\ln|x| + C`,
+          accepted: [
+            `${invCoeff === 1 ? '' : invCoeff}ln|x|+c`,
+            `${invCoeff === 1 ? '' : invCoeff}ln(x)+c`,
+            `c+${invCoeff === 1 ? '' : invCoeff}ln|x|`
+          ],
+          hint: 'Первісна для 1/x містить модуль: ln|x|.',
+          solution: `F(x) = ${invCoeff === 1 ? '' : invCoeff}\\ln|x| + C.`
+        },
+        {
+          id: 6,
+          topic: 'Винесення сталого множника',
+          promptTex: `f(x) = ${multK}\\sqrt{x}`,
+          ansTex: `\\frac{${multK * 2}}{3}x\\sqrt{x} + C`,
+          accepted: [
+            `${multK * 2}/3*x*sqrt(x)+c`,
+            `${multK * 2}/3*x^(3/2)+c`,
+            `(${multK * 2}*x^(3/2))/3+c`
+          ],
+          hint: 'Запишіть √x як x^(1/2) і застосуйте степеневе правило.',
+          solution: `\\sqrt{x} = x^{1/2}, тому F(x) = ${multK} \\cdot \\frac{2}{3}x^{3/2} + C = \\frac{${multK * 2}}{3}x\\sqrt{x} + C.`
+        },
+        {
+          id: 7,
+          topic: 'Лінійна заміна f(kx + b)',
+          promptTex: `f(x) = ${linTask.tex}`,
+          ansTex: linTask.ansTex,
+          accepted: linTask.accepted,
+          hint: linTask.hint,
+          solution: linTask.solution
+        },
+        {
+          id: 8,
+          topic: 'Сума / різниця з коефіцієнтами',
+          promptTex: `f(x) = ${aSum}\\cos x - ${bSum}x^{${pSum}}`,
+          ansTex: sumAnsTex,
+          accepted: sumAccepted,
+          hint: 'Знайдіть первісну для кожного доданку окремо та додайте + C.',
+          solution: `F(x) = ${sumAnsTex}.`
+        },
+        {
+          id: 9,
+          topic: 'Степенева функція з від’ємним показником',
+          promptTex: `f(x) = \\frac{1}{x^2}`,
+          ansTex: `-\\frac{1}{x} + C`,
+          accepted: ['-1/x+c', '-x^(-1)+c', 'c-1/x'],
+          hint: '1/x² = x⁻². Застосуйте формулу степеневої первісної.',
+          solution: `x^{-2} \\Rightarrow \\frac{x^{-1}}{-1} + C = -\\frac{1}{x} + C.`
+        },
+        {
+          id: 10,
+          topic: 'Конкретна первісна через точку M(x₀; y₀)',
+          promptTex: `f(x) = 2x ${c0Sign}, \\quad M(${x0};\\; ${y0})`,
+          ansTex: specAnsTex,
+          accepted: specAccepted,
+          hint: `Спочатку знайдіть загальну первісну F(x) = x² ${c0Sign}x + C, потім підставте M(${x0}; ${y0}).`,
+          solution: `F(x) = x^2 ${c0Sign}x + C. Підставляємо M(${x0}; ${y0}): ${y0} = ${x0 * x0} ${c0Sign === '+ ' + c0 ? '+' : '-'} ${c0 * x0} + C \\Rightarrow C = ${Cval}. Отже, F(x) = ${specAnsTex}.`
+        }
+      ];
+    }
+
+    /* ==========================================================================
+       4. NORMALIZED EQUIVALENCE CHECKER
+       ========================================================================== */
+    function normalizeExpr(expr) {
+      return String(expr || '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/−|–|—/g, '-')
+        .replace(/×|·/g, '*')
+        .replace(/tg/g, 'tan')
+        .replace(/ctg/g, 'cot')
+        .replace(/ln\|([^|]+)\|/g, 'ln($1)')
+        .replace(/√\(([^)]+)\)/g, 'sqrt($1)')
+        .replace(/√([a-z0-9]+)/g, 'sqrt($1)')
+        .replace(/(\d)([a-z(])/g, '$1*$2')
+        .replace(/\)\(/g, ')*(')
+        .replace(/\+c$/g, '')
+        .replace(/^c\+/g, '');
+    }
+
+    function evalExprAt(expr, xVal) {
+      const cleaned = normalizeExpr(expr)
+        .replace(/\^/g, '**')
+        .replace(/sqrt/g, 'Math.sqrt')
+        .replace(/sin/g, 'Math.sin')
+        .replace(/cos/g, 'Math.cos')
+        .replace(/tan/g, 'Math.tan')
+        .replace(/cot/g, '(x)=>1/Math.tan(x)')
+        .replace(/ln/g, 'Math.log')
+        .replace(/exp/g, 'Math.exp')
+        .replace(/\be\b/g, 'Math.E')
+        .replace(/\bx\b/g, `(${xVal})`);
+      // Safe-ish numeric evaluation for math trainer
+      return Function(`"use strict"; return (${cleaned});`)();
+    }
+
+    function isEquivalentAnswer(userInput, task) {
+      const raw = String(userInput || '').trim();
+      if (!raw) return false;
+
+      const normUser = normalizeExpr(raw);
+      if (task.accepted.some(acc => normalizeExpr(acc) === normUser)) {
+        return true;
+      }
+
+      // Check up to constant C equivalence for general antiderivatives (tasks 1..9)
+      if (task.id !== 10) {
+        const testPoints = [0.7, 1.1, 1.6, 2.3];
+        const diffs = [];
+        try {
+          for (const x of testPoints) {
+            const uVal = evalExprAt(raw, x);
+            const tVal = evalExprAt(task.accepted[0], x);
+            if (!Number.isFinite(uVal) || !Number.isFinite(tVal)) return false;
+            diffs.push(uVal - tVal);
+          }
+          const avgDiff = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+          return diffs.every(d => Math.abs(d - avgDiff) < 1e-4);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      return false;
+    }
+
+    /* ==========================================================================
+       5. TRAINER RENDERING & ACTIONS
+       ========================================================================== */
+    function initVariantSelect() {
+      const select = document.getElementById('variant-select');
+      select.innerHTML = '';
+      for (let i = 1; i <= TOTAL_VARIANTS; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        const locked = i > state.unlockedVariants;
+        opt.textContent = `Варіант ${i}${i === 1 ? ' (базовий)' : ''}${locked ? ' • ще не згенеровано' : ''}`;
+        select.appendChild(opt);
+      }
+      select.value = state.currentVariant;
+    }
+
+    function selectVariant(num) {
+      const v = Math.max(1, Math.min(TOTAL_VARIANTS, num));
+      if (v > state.unlockedVariants) {
+        state.unlockedVariants = v;
+      }
+      state.currentVariant = v;
+      saveState();
+      initVariantSelect();
+      renderTrainer();
+    }
+
+    function generateNextVariant() {
+      if (state.currentVariant >= TOTAL_VARIANTS) {
+        showToast('Досягнуто ліміт: доступно 21 варіант (Варіант 1 — базовий + 20 згенерованих).', 'info');
+        return;
+      }
+      const next = state.currentVariant + 1;
+      state.unlockedVariants = Math.max(state.unlockedVariants, next);
+      state.currentVariant = next;
+      saveState();
+      initVariantSelect();
+      renderTrainer();
+      showToast(`Згенеровано Варіант ${next} із 21.`, 'success');
+    }
+
+    function randomVariant() {
+      const v = Math.floor(Math.random() * TOTAL_VARIANTS) + 1;
+      state.unlockedVariants = Math.max(state.unlockedVariants, v);
+      state.currentVariant = v;
+      saveState();
+      initVariantSelect();
+      renderTrainer();
+      showToast(`Обрано випадковий Варіант ${v}.`, 'info');
+    }
+
+    function renderTrainer() {
+      const v = state.currentVariant;
+      const tasks = generateVariantTasks(v);
+      const container = document.getElementById('tasks-container');
+      document.getElementById('print-variant-title').textContent = `Первісна та її властивості — Варіант ${v} (11 клас, Істер)`;
+      document.getElementById('variant-seed-info').textContent =
+        `Варіант ${v} з ${TOTAL_VARIANTS} • Seed: ${v * 104729 + 7919} • Відкрито варіантів: ${state.unlockedVariants}`;
+
+      container.innerHTML = tasks.map(task => {
+        const key = `${v}-${task.id}`;
+        const ans = state.trainerAnswers[key] || '';
+        const checked = state.trainerChecked[key] || null;
+        const hintOpen = !!state.trainerHints[key];
+
+        let borderClass = 'border-slate-200';
+        let statusBadge = `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Не перевірено</span>`;
+        if (checked) {
+          if (checked.isCorrect) {
+            borderClass = 'border-emerald-300 bg-emerald-50/20';
+            statusBadge = `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✓ Правильно (1 бал)</span>`;
+          } else {
+            borderClass = 'border-rose-300 bg-rose-50/20';
+            statusBadge = `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">✕ Помилка (0 балів)</span>`;
+          }
+        }
+
+        const symbolButtons = QUICK_SYMBOLS.map(s =>
+          `<button type="button" onclick="insertSymbol(${task.id}, '${s.insert.replace(/'/g, "\\'")}')"
+            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 text-xs font-medium border border-slate-200 transition">${s.label}</button>`
+        ).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border ${borderClass} shadow-sm p-4 sm:p-5 space-y-3 print-card">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">${task.id}</span>
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">${task.topic}</span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="text-base sm:text-lg text-slate-900 font-medium">
+              <span class="math-inline" data-tex="${task.promptTex.replace(/"/g, '&quot;')}"></span>
+              <span class="text-slate-500 text-sm ml-2">— знайдіть первісну F(x)</span>
+            </div>
+
+            <!-- Quick symbols -->
+            <div class="flex flex-wrap gap-1.5 no-print">
+              ${symbolButtons}
+            </div>
+
+            <!-- Input + Actions -->
+            <div class="flex flex-col sm:flex-row gap-2.5 no-print">
+              <input id="input-task-${task.id}" type="text" value="${escapeHtml(ans)}"
+                placeholder="Введіть відповідь, наприклад: x^5/5 + C"
+                oninput="onTaskInput(${task.id}, this.value)"
+                onkeydown="if(event.key==='Enter') checkTask(${task.id})"
+                class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="flex gap-2">
+                <button type="button" onclick="checkTask(${task.id})"
+                  class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  Перевірити
+                </button>
+                <button type="button" onclick="toggleHint(${task.id})"
+                  class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold transition">
+                  Підказка
+                </button>
+              </div>
+            </div>
+
+            <!-- Hint -->
+            <div id="hint-${task.id}" class="${hintOpen ? '' : 'hidden'} rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-sm text-amber-900">
+              <strong>Підказка:</strong> ${task.hint}
+            </div>
+
+            <!-- Solution after check -->
+            ${checked ? `
+              <div class="rounded-xl ${checked.isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-800'} border px-4 py-3 text-sm space-y-1">
+                <div><strong>Еталонна відповідь:</strong> <span class="math-inline" data-tex="${task.ansTex.replace(/"/g, '&quot;')}"></span></div>
+                <div><strong>Розбір:</strong> <span class="math-inline" data-tex="${task.solution.replace(/"/g, '&quot;')}"></span></div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      updateVariantScore();
+      renderMath(container);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function onTaskInput(taskId, value) {
+      const key = `${state.currentVariant}-${taskId}`;
+      state.trainerAnswers[key] = value;
+      saveState();
+      updateOverallProgress();
+    }
+
+    function insertSymbol(taskId, sym) {
+      const input = document.getElementById(`input-task-${taskId}`);
+      if (!input) return;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + sym + input.value.slice(end);
+      input.focus();
+      const newPos = start + sym.length;
+      input.setSelectionRange(newPos, newPos);
+      onTaskInput(taskId, input.value);
+    }
+
+    function toggleHint(taskId) {
+      const key = `${state.currentVariant}-${taskId}`;
+      state.trainerHints[key] = !state.trainerHints[key];
+      saveState();
+      const el = document.getElementById(`hint-${taskId}`);
+      if (el) el.classList.toggle('hidden', !state.trainerHints[key]);
+    }
+
+    function checkTask(taskId) {
+      const tasks = generateVariantTasks(state.currentVariant);
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const key = `${state.currentVariant}-${taskId}`;
+      const userAnswer = state.trainerAnswers[key] || '';
+      const isCorrect = isEquivalentAnswer(userAnswer, task);
+      state.trainerChecked[key] = { isCorrect, userAnswer };
+      saveState();
+      renderTrainer();
+      updateOverallProgress();
+    }
+
+    function checkAllTasks() {
+      const tasks = generateVariantTasks(state.currentVariant);
+      let correct = 0;
+      tasks.forEach(task => {
+        const key = `${state.currentVariant}-${task.id}`;
+        const userAnswer = state.trainerAnswers[key] || '';
+        const isCorrect = isEquivalentAnswer(userAnswer, task);
+        state.trainerChecked[key] = { isCorrect, userAnswer };
+        if (isCorrect) correct++;
+      });
+      saveState();
+      renderTrainer();
+      updateOverallProgress();
+      showToast(`Варіант ${state.currentVariant}: ${correct} із ${TASKS_PER_VARIANT} балів.`, correct >= 7 ? 'success' : 'info');
+    }
+
+    function updateVariantScore() {
+      const v = state.currentVariant;
+      let checkedCount = 0;
+      let correctCount = 0;
+      for (let i = 1; i <= TASKS_PER_VARIANT; i++) {
+        const res = state.trainerChecked[`${v}-${i}`];
+        if (res) {
+          checkedCount++;
+          if (res.isCorrect) correctCount++;
+        }
+      }
+      document.getElementById('variant-score-badge').textContent = `Бали: ${correctCount} / ${TASKS_PER_VARIANT}`;
+
+      const summary = document.getElementById('variant-summary');
+      if (checkedCount === TASKS_PER_VARIANT) {
+        summary.classList.remove('hidden');
+        document.getElementById('summary-text').textContent =
+          `Ви перевірили всі 10 завдань Варіанту ${v}. Правильних відповідей: ${correctCount}.`;
+        const grade = Math.max(1, Math.round((correctCount / TASKS_PER_VARIANT) * 12));
+        document.getElementById('summary-grade').textContent = `Орієнтовна оцінка: ${grade} / 12`;
+      } else {
+        summary.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       6. DRAG & DROP EXERCISES (3 EXERCISES + CLICK/TOUCH SUPPORT)
+       ========================================================================== */
+    const DND_DATA = {
+      ex1: {
+        items: [
+          { id: 'f1', tex: '-\\cos x + C' },
+          { id: 'f2', tex: '\\sin x + C' },
+          { id: 'f3', tex: '\\ln|x| + C' },
+          { id: 'f4', tex: 'e^x + C' },
+          { id: 'f5', tex: '\\operatorname{tg} x + C' },
+          { id: 'f6', tex: '\\frac{x^4}{4} + C' },
+        ],
+        slots: [
+          { id: 's1', prompt: 'f(x) = \\sin x', answer: 'f1' },
+          { id: 's2', prompt: 'f(x) = \\cos x', answer: 'f2' },
+          { id: 's3', prompt: 'f(x) = \\frac{1}{x}', answer: 'f3' },
+          { id: 's4', prompt: 'f(x) = e^x', answer: 'f4' },
+          { id: 's5', prompt: 'f(x) = \\frac{1}{\\cos^2 x}', answer: 'f5' },
+          { id: 's6', prompt: 'f(x) = x^3', answer: 'f6' },
+        ]
+      },
+      ex2: {
+        items: [
+          { id: 'p1', tex: 'F_1(x) \\pm F_2(x) + C' },
+          { id: 'p2', tex: 'k F(x) + C' },
+          { id: 'p3', tex: '\\frac{1}{k}F(kx + b) + C' },
+          { id: 'p4', tex: 'F_1(x) - F_2(x) = C' },
+        ],
+        slots: [
+          { id: 'p_s1', label: 'Лінійність (сума/різниця)', answer: 'p1' },
+          { id: 'p_s2', label: 'Винесення сталого множника k', answer: 'p2' },
+          { id: 'p_s3', label: 'Первісна від f(kx + b)', answer: 'p3' },
+          { id: 'p_s4', label: 'Єдиність з точністю до +C', answer: 'p4' },
+        ]
+      },
+      ex3: {
+        items: [
+          { id: 't1', text: 'Будь-які дві первісні для f(x) відрізняються на сталу C.', bucket: 'true' },
+          { id: 't2', text: 'Первісна для 1/x на проміжку (-∞; 0) дорівнює ln|x| + C.', bucket: 'true' },
+          { id: 't3', text: 'Якщо F(x) — первісна для f(x), то F′(x) = f(x).', bucket: 'true' },
+          { id: 't4', text: 'Первісна добутку дорівнює добутку первісних.', bucket: 'false' },
+          { id: 't5', text: 'Первісна для sin x дорівнює cos x + C.', bucket: 'false' },
+          { id: 't6', text: 'Сталу C при знаходженні загальної первісної можна не писати.', bucket: 'false' },
+        ]
+      }
+    };
+
+    function renderDnd() {
+      renderSlotExercise(1, 'ex1');
+      renderSlotExercise(2, 'ex2');
+      renderBucketExercise();
+      updateDndScore();
+      renderMath(document.getElementById('section-dnd'));
+    }
+
+    function renderSlotExercise(exNum, key) {
+      const data = DND_DATA[key];
+      const exState = state.dnd[key];
+      const bankEl = document.getElementById(`dnd-bank-${exNum}`);
+      const slotsEl = document.getElementById(`dnd-slots-${exNum}`);
+      const placedIds = new Set(Object.values(exState.placements || {}));
+
+      // Bank
+      const bankItems = data.items.filter(it => !placedIds.has(it.id));
+      bankEl.innerHTML = bankItems.length
+        ? bankItems.map(it => createDraggableChip(key, it, 'bank')).join('')
+        : '<span class="text-xs text-slate-400">Усі картки розміщено у слотах</span>';
+
+      // Slots
+      slotsEl.innerHTML = data.slots.map(slot => {
+        const placedId = exState.placements?.[slot.id];
+        const placedItem = data.items.find(it => it.id === placedId);
+        let statusClass = 'border-slate-300 bg-slate-50/70';
+        if (exState.checked) {
+          statusClass = placedId === slot.answer
+            ? 'border-emerald-400 bg-emerald-50'
+            : 'border-rose-400 bg-rose-50';
+        }
+        return `
+          <div data-ex="${key}" data-slot="${slot.id}"
+            class="dnd-slot rounded-xl border-2 border-dashed ${statusClass} p-3 flex items-center justify-between gap-3 transition"
+            onclick="onSlotClick('${key}', '${slot.id}')"
+            ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSlot(event, '${key}', '${slot.id}')">
+            <div class="text-sm font-medium text-slate-800">
+              ${slot.prompt ? `<span class="math-inline" data-tex="${slot.prompt}"></span>` : `<span>${slot.label}</span>`}
+            </div>
+            <div class="min-w-[130px] flex justify-end">
+              ${placedItem ? createDraggableChip(key, placedItem, 'slot', slot.id) : '<span class="text-xs text-slate-400 italic">Слот</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const fb = document.getElementById(`dnd-feedback-${exNum}`);
+      if (exState.checked) {
+        fb.classList.remove('hidden');
+        fb.className = 'text-sm font-semibold text-indigo-700';
+        fb.textContent = `Результат вправи ${exNum}: ${exState.checked.score} / ${data.slots.length}`;
+      } else {
+        fb.classList.add('hidden');
+      }
+    }
+
+    function renderBucketExercise() {
+      const data = DND_DATA.ex3;
+      const exState = state.dnd.ex3;
+      const inTrue = exState.buckets.true || [];
+      const inFalse = exState.buckets.false || [];
+      const placedSet = new Set([...inTrue, ...inFalse]);
+
+      const bankEl = document.getElementById('dnd-bank-3');
+      const bankItems = data.items.filter(it => !placedSet.has(it.id));
+      bankEl.innerHTML = bankItems.length
+        ? bankItems.map(it => createDraggableChip('ex3', it, 'bank')).join('')
+        : '<span class="text-xs text-slate-400">Усі твердження розподілено</span>';
+
+      renderBucketList('true', inTrue);
+      renderBucketList('false', inFalse);
+
+      const fb = document.getElementById('dnd-feedback-3');
+      if (exState.checked) {
+        fb.classList.remove('hidden');
+        fb.className = 'text-sm font-semibold text-indigo-700';
+        fb.textContent = `Результат вправи 3: ${exState.checked.score} / ${data.items.length}`;
+      } else {
+        fb.classList.add('hidden');
+      }
+    }
+
+    function renderBucketList(bucketName, ids) {
+      const container = document.querySelector(`#dnd-bucket-${bucketName} .bucket-items`);
+      document.getElementById(`bucket-count-${bucketName}`).textContent = ids.length;
+      const data = DND_DATA.ex3;
+      const exState = state.dnd.ex3;
+
+      container.innerHTML = ids.map(id => {
+        const item = data.items.find(it => it.id === id);
+        if (!item) return '';
+        let border = 'border-slate-200 bg-white';
+        if (exState.checked) {
+          border = item.bucket === bucketName ? 'border-emerald-400 bg-emerald-50' : 'border-rose-400 bg-rose-50';
+        }
+        return `
+          <div draggable="true" data-ex="ex3" data-item="${item.id}" data-from-bucket="${bucketName}"
+            ondragstart="onDragStart(event, 'ex3', '${item.id}', 'bucket', '${bucketName}')"
+            ondragend="onDragEnd(event)"
+            onclick="event.stopPropagation(); onChipClick('ex3', '${item.id}', 'bucket', '${bucketName}')"
+            class="math-chip cursor-grab active:cursor-grabbing rounded-xl border ${border} px-3 py-2 text-xs sm:text-sm text-slate-800 shadow-xs ${isChipSelected('ex3', item.id) ? 'selected-chip' : ''}">
+            ${item.text}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function createDraggableChip(exKey, item, sourceType, fromSlot = null) {
+      const selected = isChipSelected(exKey, item.id) ? 'selected-chip' : '';
+      const content = item.tex
+        ? `<span class="math-inline" data-tex="${item.tex.replace(/"/g, '&quot;')}"></span>`
+        : item.text;
+      return `
+        <div draggable="true" data-ex="${exKey}" data-item="${item.id}"
+          ondragstart="onDragStart(event, '${exKey}', '${item.id}', '${sourceType}', '${fromSlot || ''}')"
+          ondragend="onDragEnd(event)"
+          onclick="event.stopPropagation(); onChipClick('${exKey}', '${item.id}', '${sourceType}', '${fromSlot || ''}')"
+          class="math-chip cursor-grab active:cursor-grabbing rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-800 shadow-xs ${selected}">
+          ${content}
+        </div>
+      `;
+    }
+
+    function isChipSelected(exKey, itemId) {
+      return selectedDndItem && selectedDndItem.ex === exKey && selectedDndItem.itemId === itemId;
+    }
+
+    function onDragStart(e, exKey, itemId, sourceType, fromAttr) {
+      selectedDndItem = { ex: exKey, itemId, sourceType, fromAttr };
+      e.dataTransfer.setData('text/plain', JSON.stringify(selectedDndItem));
+      e.currentTarget.classList.add('dragging');
+    }
+
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    function onDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function onDropSlot(e, exKey, slotId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const payload = parseDragPayload(e);
+      if (!payload || payload.ex !== exKey) return;
+      placeItemInSlot(exKey, payload.itemId, slotId);
+    }
+
+    function onChipClick(exKey, itemId, sourceType, fromAttr) {
+      // If clicking the same chip, deselect
+      if (isChipSelected(exKey, itemId)) {
+        selectedDndItem = null;
+        renderDnd();
+        return;
+      }
+      // If another chip in the same exercise was already selected and we're in ex3, return to bank on double-click or keep selection
+      selectedDndItem = { ex: exKey, itemId, sourceType, fromAttr };
+      renderDnd();
+    }
+
+    function onSlotClick(exKey, slotId) {
+      if (!selectedDndItem || selectedDndItem.ex !== exKey) return;
+      placeItemInSlot(exKey, selectedDndItem.itemId, slotId);
+      selectedDndItem = null;
+    }
+
+    function placeItemInSlot(exKey, itemId, slotId) {
+      const exState = state.dnd[exKey];
+      // Remove item from any previous slot
+      for (const k of Object.keys(exState.placements)) {
+        if (exState.placements[k] === itemId) delete exState.placements[k];
+      }
+      exState.placements[slotId] = itemId;
+      exState.checked = null;
+      saveState();
+      renderDnd();
+    }
+
+    // Bucket drag/click listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      ['true', 'false'].forEach(bucket => {
+        const el = document.getElementById(`dnd-bucket-${bucket}`);
+        el.addEventListener('dragover', onDragOver);
+        el.addEventListener('dragleave', onDragLeave);
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('drag-over');
+          const payload = parseDragPayload(e);
+          if (!payload || payload.ex !== 'ex3') return;
+          moveItemToBucket(payload.itemId, bucket);
+        });
+        el.addEventListener('click', () => {
+          if (!selectedDndItem || selectedDndItem.ex !== 'ex3') return;
+          moveItemToBucket(selectedDndItem.itemId, bucket);
+          selectedDndItem = null;
+        });
+      });
+    });
+
+    function moveItemToBucket(itemId, bucket) {
+      const buckets = state.dnd.ex3.buckets;
+      buckets.true = (buckets.true || []).filter(id => id !== itemId);
+      buckets.false = (buckets.false || []).filter(id => id !== itemId);
+      buckets[bucket].push(itemId);
+      state.dnd.ex3.checked = null;
+      saveState();
+      renderDnd();
+    }
+
+    function parseDragPayload(e) {
+      if (selectedDndItem) return selectedDndItem;
+      try {
+        return JSON.parse(e.dataTransfer.getData('text/plain'));
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function checkDndExercise(exNum) {
+      if (exNum === 1 || exNum === 2) {
+        const key = exNum === 1 ? 'ex1' : 'ex2';
+        const data = DND_DATA[key];
+        const placements = state.dnd[key].placements || {};
+        let score = 0;
+        data.slots.forEach(s => {
+          if (placements[s.id] === s.answer) score++;
+        });
+        state.dnd[key].checked = { score, total: data.slots.length };
+      } else {
+        const data = DND_DATA.ex3;
+        const buckets = state.dnd.ex3.buckets;
+        let score = 0;
+        data.items.forEach(item => {
+          if ((buckets[item.bucket] || []).includes(item.id)) score++;
+        });
+        state.dnd.ex3.checked = { score, total: data.items.length };
+      }
+      saveState();
+      renderDnd();
+      updateOverallProgress();
+    }
+
+    function shuffleDndExercise(exNum) {
+      if (exNum === 1 || exNum === 2) {
+        const key = exNum === 1 ? 'ex1' : 'ex2';
+        state.dnd[key].placements = {};
+        state.dnd[key].checked = null;
+      } else {
+        state.dnd.ex3.buckets = { true: [], false: [] };
+        state.dnd.ex3.checked = null;
+      }
+      selectedDndItem = null;
+      saveState();
+      renderDnd();
+      updateOverallProgress();
+    }
+
+    function revealDndExercise(exNum) {
+      if (exNum === 1 || exNum === 2) {
+        const key = exNum === 1 ? 'ex1' : 'ex2';
+        const placements = {};
+        DND_DATA[key].slots.forEach(s => { placements[s.id] = s.answer; });
+        state.dnd[key].placements = placements;
+        state.dnd[key].checked = { score: DND_DATA[key].slots.length, total: DND_DATA[key].slots.length };
+      } else {
+        const buckets = { true: [], false: [] };
+        DND_DATA.ex3.items.forEach(item => buckets[item.bucket].push(item.id));
+        state.dnd.ex3.buckets = buckets;
+        state.dnd.ex3.checked = { score: DND_DATA.ex3.items.length, total: DND_DATA.ex3.items.length };
+      }
+      saveState();
+      renderDnd();
+      updateOverallProgress();
+    }
+
+    function updateDndScore() {
+      const s1 = state.dnd.ex1.checked?.score || 0;
+      const s2 = state.dnd.ex2.checked?.score || 0;
+      const s3 = state.dnd.ex3.checked?.score || 0;
+      document.getElementById('dnd-total-score').textContent = `Загальний бал DnD: ${s1 + s2 + s3} / 16`;
+    }
+
+    /* ==========================================================================
+       7. CHEAT SHEET, TABS, PROGRESS, TOAST & RESET
+       ========================================================================== */
+    function renderCheatSheet() {
+      document.getElementById('cheat-table-formulas').innerHTML = CHEAT_FORMULAS.map(row => `
+        <tr>
+          <td class="px-4 py-3"><span class="math-inline" data-tex="${row.f}"></span></td>
+          <td class="px-4 py-3"><span class="math-inline" data-tex="${row.F}"></span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('cheat-table-props').innerHTML = CHEAT_PROPS.map(row => `
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-800">${row.rule}</td>
+          <td class="px-4 py-3"><span class="math-inline" data-tex="${row.tex}"></span></td>
+        </tr>
+      `).join('');
+
+      renderMath(document.getElementById('section-cheat'));
+    }
+
+    function renderMath(root) {
+      if (!root) return;
+      const els = root.querySelectorAll('.math-inline');
+      els.forEach(el => {
+        const tex = el.getAttribute('data-tex') || '';
+        if (window.katex) {
+          try {
+            window.katex.render(tex, el, { throwOnError: false });
+          } catch (e) {
+            el.textContent = tex;
+          }
+        } else {
+          el.textContent = tex;
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      ['trainer', 'dnd', 'cheat'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        const active = t === tab;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+      });
+
+      if (tab === 'dnd') renderDnd();
+      if (tab === 'cheat') renderCheatSheet();
+    }
+
+    function updateOverallProgress() {
+      // Combine current variant checked tasks (10) + DnD checked scores (16)
+      const v = state.currentVariant;
+      let trainerCorrect = 0;
+      for (let i = 1; i <= TASKS_PER_VARIANT; i++) {
+        if (state.trainerChecked[`${v}-${i}`]?.isCorrect) trainerCorrect++;
+      }
+      const dndScore =
+        (state.dnd.ex1.checked?.score || 0) +
+        (state.dnd.ex2.checked?.score || 0) +
+        (state.dnd.ex3.checked?.score || 0);
+
+      const totalEarned = trainerCorrect + dndScore;
+      const totalMax = TASKS_PER_VARIANT + 16;
+      const pct = Math.round((totalEarned / totalMax) * 100);
+
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      document.getElementById('overall-progress-text').textContent = `${pct}%`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        info: 'bg-slate-900 text-white',
+        warn: 'bg-amber-700 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      closeResetModal();
+      initVariantSelect();
+      renderTrainer();
+      renderDnd();
+      updateOverallProgress();
+      switchTab('trainer');
+      showToast('Прогрес скинуто.', 'info');
+    }
+
+    /* ==========================================================================
+       8. INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initVariantSelect();
+      renderTrainer();
+      renderDnd();
+      renderCheatSheet();
+      updateOverallProgress();
+      switchTab(state.activeTab || 'trainer');
+
+      // Re-render KaTeX once defer script finishes if needed
+      const checkKatex = setInterval(() => {
+        if (window.katex) {
+          clearInterval(checkKatex);
+          renderMath(document.body);
+        }
+      }, 100);
+      setTimeout(() => clearInterval(checkKatex), 4000);
+    });
+  </script>
+</body>
+</html>
