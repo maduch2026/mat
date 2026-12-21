@@ -2,6 +2,7 @@
 - [Тіла обертання](https://maduch2026.github.io/mat/tilaobet)
 - [інтерактивна вправа](https://maduch2026.github.io/mat/3d_11.html)
 - [похідна 10 кл](https://maduch2026.github.io/mat/10_pohidna.html).
+- [первісна](https://maduch2026.github.io/mat/11_pervisna.html) 
 - [варрарпа](url)
 # Інформатика
 [Оптимізаційні](https://maduch2026.github.io/mat/)
