@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Похідна — Підготовка до КР (10 клас, О. С. Істер)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 52%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+
+    /* Красиве відображення математичних формул */
+    .math {
+      font-family: 'Cambria Math', 'Georgia', 'Times New Roman', serif;
+      font-size: 1.12em;
+      letter-spacing: 0.01em;
+    }
+    .math i, .m-var {
+      font-style: italic;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 0.2em;
+      line-height: 1.05;
+      font-size: 0.92em;
+    }
+    .frac > .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.25em 0.12em;
+    }
+    .frac > .den {
+      padding: 0.12em 0.25em 0;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+    }
+    .sqrt::before {
+      content: '√';
+      font-size: 1.1em;
+      line-height: 1;
+      margin-right: 1px;
+    }
+    .sqrt > span {
+      border-top: 1.5px solid currentColor;
+      padding: 0 0.2em;
+      line-height: 1.15;
+    }
+    .math sup {
+      font-size: 0.72em;
+      vertical-align: super;
+      line-height: 0;
+    }
+    .math sub {
+      font-size: 0.72em;
+      vertical-align: sub;
+      line-height: 0;
+    }
+
+    /* Вкладки */
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4f46e5, #059669);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Drag & Drop */
+    .dnd-card {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .dnd-card:hover {
+      border-color: #6366f1;
+    }
+    .dnd-card.selected {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+      transform: translateY(-2px);
+    }
+    .dnd-slot {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .dnd-slot.drag-over {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-14">
+
+  <!-- Повідомлення-тост (замість alert) -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-5 py-3 shadow-xl text-sm font-medium"></div>
+
+  <!-- Верхня панель -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <span class="math font-bold text-xl">f'</span>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Похідна <span class="text-indigo-600">• 10 клас</span></h1>
+          <p class="text-xs text-slate-500">Інтерактивна підготовка до КР з алгебри (програма О. С. Істера)</p>
+        </div>
+      </div>
+
+      <!-- Статистика у шапці -->
+      <div class="flex items-center gap-3 sm:gap-5 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-slate-600">Тренажер:</span>
+          <strong id="hdr-score" class="text-slate-900">0/0</strong>
+        </div>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-1.5">
+          <span>🔥</span>
+          <span class="text-slate-600">Серія:</span>
+          <strong id="hdr-streak" class="text-amber-600">0</strong>
+        </div>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          <span class="text-slate-600">D&amp;D:</span>
+          <strong id="hdr-dnd" class="text-slate-900">0%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Навігація -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 overflow-x-auto">
+      <nav class="flex gap-2 min-w-max">
+        <button onclick="switchTab('trainer')" id="tab-trainer" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>🧮</span> 1. Тренажер похідних
+        </button>
+        <button onclick="switchTab('dnd')" id="tab-dnd" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>🧩</span> 2. Вправи Drag &amp; Drop
+        </button>
+        <button onclick="switchTab('cheat')" id="tab-cheat" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>📘</span> 3. Шпаргалка формул
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6">
+
+    <!-- ==================== ВКЛАДКА 1: ТРЕНАЖЕР ==================== -->
+    <section id="section-trainer" class="fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Тренажер знаходження похідних</h2>
+          <p class="text-sm text-slate-600">Оберіть рівень складності та розв'яжіть завдання. У базі — 30 перевірених прикладів.</p>
+        </div>
+
+        <!-- Вибір рівня складності -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setTrainerLevel('all')" data-lvl="all" class="lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm">Усі рівні (30)</button>
+          <button onclick="setTrainerLevel(1)" data-lvl="1" class="lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Рівень 1: Базовий</button>
+          <button onclick="setTrainerLevel(2)" data-lvl="2" class="lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Рівень 2: Середній</button>
+          <button onclick="setTrainerLevel(3)" data-lvl="3" class="lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Рівень 3: Достатній/Високий</button>
+        </div>
+      </div>
+
+      <!-- Прогрес-бар -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-sm">
+        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-2">
+          <span>Прогрес точності відповідей</span>
+          <span id="trainer-accuracy">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="trainer-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Картка завдання -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="q-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Рівень 1</span>
+            <span id="q-topic" class="text-xs font-medium text-slate-500">Таблиця похідних</span>
+          </div>
+          <span id="q-number" class="text-xs font-semibold text-slate-400">Завдання 1 / 30</span>
+        </div>
+
+        <!-- Умова -->
+        <div id="q-prompt" class="text-lg sm:text-2xl font-bold text-slate-900 leading-relaxed mb-6 p-5 bg-slate-50/80 border border-slate-200/80 rounded-2xl">
+          <!-- Генерується JS -->
+        </div>
+
+        <!-- Блок варіантів відповіді (MCQ) -->
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <!-- Генерується JS -->
+        </div>
+
+        <!-- Блок числового вводу (Input) -->
+        <div id="q-input-wrap" class="hidden mb-5">
+          <label for="q-input" class="block text-sm font-semibold text-slate-700 mb-2">Введіть числову відповідь:</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="number" step="any" id="q-input" placeholder="Наприклад: 5 або -2.5" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-500 text-base font-bold text-slate-900 bg-white">
+          </div>
+          <p class="text-xs text-slate-500 mt-2">💡 Якщо відповідь десятковий дріб, використовуйте крапку або кому.</p>
+        </div>
+
+        <!-- Повідомлення зворотного зв'язку -->
+        <div id="q-feedback" class="hidden rounded-2xl p-4 mb-4 text-sm font-semibold"></div>
+
+        <!-- Покрокове розв'язання -->
+        <div id="q-solution" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-100 p-5 mb-5 text-sm text-slate-800 leading-relaxed">
+          <h4 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">📝 Покрокове розв'язання:</h4>
+          <div id="q-solution-text" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Кнопки дій -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="checkTrainerAnswer()" id="btn-check" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-sm font-semibold shadow-md hover:opacity-95 active:scale-[0.98] transition">
+              Перевірити
+            </button>
+            <button onclick="toggleSolution()" id="btn-solution" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+              Покрокове розв'язання
+            </button>
+          </div>
+          <button onclick="nextTrainerQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow transition flex items-center gap-2">
+            <span>Нове завдання</span> <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 2: DRAG & DROP ==================== -->
+    <section id="section-dnd" class="hidden fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Вправи «Знайди пару» (Drag &amp; Drop)</h2>
+          <p class="text-sm text-slate-600">Перетягніть картки мишею або на телефоні <strong>натисніть на картку → натисніть на потрібний слот</strong>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setDndRound(1)" id="dnd-btn-1" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm">Раунд 1: Таблиця похідних</button>
+          <button onclick="setDndRound(2)" id="dnd-btn-2" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Раунд 2: Правила</button>
+          <button onclick="setDndRound(3)" id="dnd-btn-3" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Раунд 3: Практичні пари</button>
+        </div>
+      </div>
+
+      <!-- Банк карток -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Картки для вибору (похідні / формули)</h3>
+          <span class="text-xs text-slate-400">Можна повернути картку сюди кліком</span>
+        </div>
+        <div id="dnd-bank" class="flex flex-wrap gap-2.5 min-h-[58px] p-2 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+          <!-- Генерується JS -->
+        </div>
+      </div>
+
+      <!-- Сітка слотів -->
+      <div id="dnd-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5">
+        <!-- Генерується JS -->
+      </div>
+
+      <!-- Панель перевірки -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div id="dnd-status" class="text-sm font-semibold text-slate-700">Заповніть усі слоти та натисніть «Перевірити».</div>
+        <div class="flex gap-2.5">
+          <button onclick="resetDndRound()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Скинути</button>
+          <button onclick="checkDndRound()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-sm font-semibold shadow hover:opacity-95 transition">Перевірити</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 3: ШПАРГАЛКА ==================== -->
+    <section id="section-cheat" class="hidden fade-in">
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-slate-900">Шпаргалка формул (10 клас, О. С. Істер)</h2>
+        <p class="text-sm text-slate-600">Компактний довідник для швидкого повторення перед контрольною роботою.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Таблиця похідних -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-indigo-500">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">1. Таблиця похідних елементарних функцій</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(<i>C</i>)'</span><strong class="math text-indigo-700">0</strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(<i>x</i>)'</span><strong class="math text-indigo-700">1</strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(<i>kx + b</i>)'</span><strong class="math text-indigo-700"><i>k</i></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(<i>x<sup>n</sup></i>)'</span><strong class="math text-indigo-700"><i>nx</i><sup><i>n</i>−1</sup></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(<span class="sqrt"><span><i>x</i></span></span>)'</span><strong class="math text-indigo-700"><span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span><i>x</i></span></span></span></span></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(<span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>)'</span><strong class="math text-indigo-700">−<span class="frac"><span class="num">1</span><span class="den"><i>x</i><sup>2</sup></span></span></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(sin <i>x</i>)'</span><strong class="math text-emerald-700">cos <i>x</i></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(cos <i>x</i>)'</span><strong class="math text-emerald-700">−sin <i>x</i></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(tg <i>x</i>)'</span><strong class="math text-emerald-700"><span class="frac"><span class="num">1</span><span class="den">cos<sup>2</sup><i>x</i></span></span></strong></div>
+            <div class="flex justify-between items-center bg-slate-50 rounded-xl px-3.5 py-2.5"><span class="math">(ctg <i>x</i>)'</span><strong class="math text-emerald-700">−<span class="frac"><span class="num">1</span><span class="den">sin<sup>2</sup><i>x</i></span></span></strong></div>
+          </div>
+        </div>
+
+        <!-- Правила диференціювання + Дотична -->
+        <div class="flex flex-col gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-emerald-500">
+            <h3 class="text-lg font-bold text-slate-900 mb-3">2. Правила диференціювання</h3>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <span class="text-slate-600">Сталий множник:</span>
+                <strong class="math text-emerald-700">(<i>C · u</i>)' = <i>C · u</i>'</strong>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <span class="text-slate-600">Сума / різниця:</span>
+                <strong class="math text-emerald-700">(<i>u ± v</i>)' = <i>u</i>' ± <i>v</i>'</strong>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <span class="text-slate-600">Добуток:</span>
+                <strong class="math text-emerald-700">(<i>u · v</i>)' = <i>u'v + uv'</i></strong>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <span class="text-slate-600">Частка:</span>
+                <strong class="math text-emerald-700">(<span class="frac"><span class="num"><i>u</i></span><span class="den"><i>v</i></span></span>)' = <span class="frac"><span class="num"><i>u'v − uv'</i></span><span class="den"><i>v</i><sup>2</sup></span></span></strong>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600">Складена функція:</span>
+                <strong class="math text-indigo-700">(<i>f</i>(<i>g</i>(<i>x</i>)))' = <i>f'</i>(<i>g</i>(<i>x</i>)) · <i>g'</i>(<i>x</i>)</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-amber-500">
+            <h3 class="text-lg font-bold text-slate-900 mb-3">3. Геометричний зміст і дотична</h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <span>Кутовий коефіцієнт дотичної:</span>
+                <strong class="math text-amber-700"><i>k</i> = tg <i>α</i> = <i>f'</i>(<i>x</i><sub>0</sub>)</strong>
+              </li>
+              <li class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
+                <span>Рівняння дотичної в точці <i>x</i><sub>0</sub>:</span>
+                <strong class="math text-indigo-700"><i>y</i> = <i>f</i>(<i>x</i><sub>0</sub>) + <i>f'</i>(<i>x</i><sub>0</sub>)(<i>x − x</i><sub>0</sub>)</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============== УТИЛІТИ ==============
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed top-4 right-4 z-50 max-w-sm rounded-2xl px-5 py-3 shadow-xl text-sm font-medium ${isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      ['trainer', 'dnd', 'cheat'].forEach(id => {
+        document.getElementById(`section-${id}`).classList.add('hidden');
+        document.getElementById(`tab-${id}`).classList.remove('active');
+      });
+      document.getElementById(`section-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).classList.add('active');
+    }
+
+    // ============== БАЗА 30 ЗАВДАНЬ ДЛЯ ТРЕНАЖЕРА ==============
+    const questionBank = [
+      // ----- РІВЕНЬ 1: БАЗОВИЙ (10 завдань) -----
+      {
+        level: 1, topic: 'Таблиця похідних', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>7</sup></span>.',
+        options: ['<span class="math">7<i>x</i><sup>6</sup></span>', '<span class="math">7<i>x</i><sup>7</sup></span>', '<span class="math">6<i>x</i><sup>7</sup></span>', '<span class="math"><i>x</i><sup>6</sup></span>'],
+        correct: 0,
+        steps: ['Застосуємо формулу похідної степеневої функції: <span class="math">(<i>x<sup>n</sup></i>)\' = <i>nx</i><sup><i>n</i>−1</sup></span>.', 'При <span class="math"><i>n</i> = 7</span> отримуємо <span class="math"><i>f\'</i>(<i>x</i>) = 7<i>x</i><sup>6</sup></span>.']
+      },
+      {
+        level: 1, topic: 'Константа та лінійна функція', type: 'mcq',
+        prompt: 'Обчисліть похідну функції <span class="math"><i>f</i>(<i>x</i>) = 5<i>x</i> − 12</span>.',
+        options: ['<span class="math">5<i>x</i></span>', '<span class="math">5</span>', '<span class="math">−7</span>', '<span class="math">12</span>'],
+        correct: 1,
+        steps: ['Похідна лінійної функції <span class="math">(<i>kx + b</i>)\' = <i>k</i></span>.', 'Отже, <span class="math">(5<i>x</i> − 12)\' = 5 − 0 = 5</span>.']
+      },
+      {
+        level: 1, topic: 'Похідна суми та різниці', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>3</sup> + 4<i>x</i> − 9</span>.',
+        options: ['<span class="math">3<i>x</i><sup>2</sup> + 4</span>', '<span class="math">3<i>x</i><sup>2</sup> − 9</span>', '<span class="math"><i>x</i><sup>2</sup> + 4</span>', '<span class="math">3<i>x</i><sup>3</sup> + 4</span>'],
+        correct: 0,
+        steps: ['<span class="math">(<i>x</i><sup>3</sup>)\' = 3<i>x</i><sup>2</sup></span>, <span class="math">(4<i>x</i>)\' = 4</span>, <span class="math">(−9)\' = 0</span>.', 'Відповідь: <span class="math"><i>f\'</i>(<i>x</i>) = 3<i>x</i><sup>2</sup> + 4</span>.']
+      },
+      {
+        level: 1, topic: 'Тригонометричні функції', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = 3 sin <i>x</i></span>.',
+        options: ['<span class="math">−3 cos <i>x</i></span>', '<span class="math">3 cos <i>x</i></span>', '<span class="math">cos <i>x</i></span>', '<span class="math">3 sin <i>x</i></span>'],
+        correct: 1,
+        steps: ['Винесемо сталий множник: <span class="math">(3 sin <i>x</i>)\' = 3 · (sin <i>x</i>)\' = 3 cos <i>x</i></span>.']
+      },
+      {
+        level: 1, topic: 'Тригонометричні функції', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = cos <i>x</i> + 2<i>x</i></span>.',
+        options: ['<span class="math">sin <i>x</i> + 2</span>', '<span class="math">−sin <i>x</i> + 2</span>', '<span class="math">−cos <i>x</i> + 2</span>', '<span class="math">−sin <i>x</i></span>'],
+        correct: 1,
+        steps: ['<span class="math">(cos <i>x</i>)\' = −sin <i>x</i></span> та <span class="math">(2<i>x</i>)\' = 2</span>.', 'Разом: <span class="math"><i>f\'</i>(<i>x</i>) = −sin <i>x</i> + 2</span>.']
+      },
+      {
+        level: 1, topic: 'Таблиця похідних', type: 'mcq',
+        prompt: 'Укажіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = tg <i>x</i></span>.',
+        options: ['<span class="math">−<span class="frac"><span class="num">1</span><span class="den">sin<sup>2</sup><i>x</i></span></span></span>', '<span class="math"><span class="frac"><span class="num">1</span><span class="den">cos<sup>2</sup><i>x</i></span></span></span>', '<span class="math">ctg <i>x</i></span>', '<span class="math">cos<sup>2</sup><i>x</i></span>'],
+        correct: 1,
+        steps: ['Це табличне значення: <span class="math">(tg <i>x</i>)\' = <span class="frac"><span class="num">1</span><span class="den">cos<sup>2</sup><i>x</i></span></span></span>.']
+      },
+      {
+        level: 1, topic: 'Таблиця похідних', type: 'mcq',
+        prompt: 'Укажіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = ctg <i>x</i></span>.',
+        options: ['<span class="math"><span class="frac"><span class="num">1</span><span class="den">sin<sup>2</sup><i>x</i></span></span></span>', '<span class="math">−<span class="frac"><span class="num">1</span><span class="den">cos<sup>2</sup><i>x</i></span></span></span>', '<span class="math">−<span class="frac"><span class="num">1</span><span class="den">sin<sup>2</sup><i>x</i></span></span></span>', '<span class="math">tg <i>x</i></span>'],
+        correct: 2,
+        steps: ['Таблична формула: <span class="math">(ctg <i>x</i>)\' = −<span class="frac"><span class="num">1</span><span class="den">sin<sup>2</sup><i>x</i></span></span></span>.']
+      },
+      {
+        level: 1, topic: 'Похідна кореня', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = 4<span class="sqrt"><span><i>x</i></span></span></span>.',
+        options: ['<span class="math"><span class="frac"><span class="num">2</span><span class="den"><span class="sqrt"><span><i>x</i></span></span></span></span></span>', '<span class="math"><span class="frac"><span class="num">4</span><span class="den"><span class="sqrt"><span><i>x</i></span></span></span></span></span>', '<span class="math"><span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span><i>x</i></span></span></span></span></span>', '<span class="math">2<span class="sqrt"><span><i>x</i></span></span></span>'],
+        correct: 0,
+        steps: ['<span class="math">(4<span class="sqrt"><span><i>x</i></span></span>)\' = 4 · <span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span><i>x</i></span></span></span></span> = <span class="frac"><span class="num">2</span><span class="den"><span class="sqrt"><span><i>x</i></span></span></span></span></span>.']
+      },
+      {
+        level: 1, topic: 'Обернена функція', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = <span class="frac"><span class="num">3</span><span class="den"><i>x</i></span></span></span>.',
+        options: ['<span class="math"><span class="frac"><span class="num">3</span><span class="den"><i>x</i><sup>2</sup></span></span></span>', '<span class="math">−<span class="frac"><span class="num">3</span><span class="den"><i>x</i><sup>2</sup></span></span></span>', '<span class="math">−<span class="frac"><span class="num">1</span><span class="den">3<i>x</i><sup>2</sup></span></span></span>', '<span class="math">−3</span>'],
+        correct: 1,
+        steps: ['<span class="math">(3 · <span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>)\' = 3 · (−<span class="frac"><span class="num">1</span><span class="den"><i>x</i><sup>2</sup></span></span>) = −<span class="frac"><span class="num">3</span><span class="den"><i>x</i><sup>2</sup></span></span></span>.']
+      },
+      {
+        level: 1, topic: 'Похідна суми', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = 2<i>x</i><sup>4</sup> − 3<i>x</i><sup>2</sup> + 7</span>.',
+        options: ['<span class="math">8<i>x</i><sup>3</sup> − 6<i>x</i></span>', '<span class="math">8<i>x</i><sup>3</sup> − 6<i>x</i> + 7</span>', '<span class="math">2<i>x</i><sup>3</sup> − 3<i>x</i></span>', '<span class="math">8<i>x</i><sup>4</sup> − 6<i>x</i><sup>2</sup></span>'],
+        correct: 0,
+        steps: ['<span class="math">(2<i>x</i><sup>4</sup>)\' = 8<i>x</i><sup>3</sup></span>, <span class="math">(−3<i>x</i><sup>2</sup>)\' = −6<i>x</i></span>, <span class="math">(7)\' = 0</span>.']
+      },
+
+      // ----- РІВЕНЬ 2: СЕРЕДНІЙ (10 завдань) -----
+      {
+        level: 2, topic: 'Похідна в точці', type: 'input',
+        prompt: 'Обчисліть <span class="math"><i>f\'</i>(2)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>3</sup> − 4<i>x</i> + 1</span>.',
+        answer: 8,
+        steps: ['Знайдемо похідну: <span class="math"><i>f\'</i>(<i>x</i>) = 3<i>x</i><sup>2</sup> − 4</span>.', 'Підставимо <span class="math"><i>x</i> = 2</span>: <span class="math"><i>f\'</i>(2) = 3 · 2<sup>2</sup> − 4 = 12 − 4 = 8</span>.']
+      },
+      {
+        level: 2, topic: 'Похідна в точці', type: 'input',
+        prompt: 'Обчисліть <span class="math"><i>f\'</i>(−1)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>4</sup> + 5<i>x</i><sup>2</sup> − 3</span>.',
+        answer: -14,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 4<i>x</i><sup>3</sup> + 10<i>x</i></span>.', '<span class="math"><i>f\'</i>(−1) = 4 · (−1) + 10 · (−1) = −4 − 10 = −14</span>.']
+      },
+      {
+        level: 2, topic: 'Похідна в точці', type: 'input',
+        prompt: 'Обчисліть <span class="math"><i>f\'</i>(0)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = 5 sin <i>x</i> + 2<i>x</i> − 7</span>.',
+        answer: 7,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 5 cos <i>x</i> + 2</span>.', '<span class="math"><i>f\'</i>(0) = 5 · cos 0 + 2 = 5 · 1 + 2 = 7</span>.']
+      },
+      {
+        level: 2, topic: 'Правило добутку', type: 'mcq',
+        prompt: 'Знайдіть похідну добутку <span class="math"><i>f</i>(<i>x</i>) = <i>x</i> · sin <i>x</i></span>.',
+        options: ['<span class="math">sin <i>x</i> + <i>x</i> cos <i>x</i></span>', '<span class="math">cos <i>x</i></span>', '<span class="math">sin <i>x</i> − <i>x</i> cos <i>x</i></span>', '<span class="math"><i>x</i> cos <i>x</i></span>'],
+        correct: 0,
+        steps: ['За правилом <span class="math">(<i>uv</i>)\' = <i>u\'v + uv\'</i></span>:', '<span class="math">(<i>x</i>)\' sin <i>x</i> + <i>x</i> (sin <i>x</i>)\' = sin <i>x</i> + <i>x</i> cos <i>x</i></span>.']
+      },
+      {
+        level: 2, topic: 'Правило добутку', type: 'mcq',
+        prompt: 'Знайдіть похідну <span class="math"><i>f</i>(<i>x</i>) = (<i>x</i> + 2)(<i>x</i> − 3)</span>.',
+        options: ['<span class="math">2<i>x</i> − 1</span>', '<span class="math">2<i>x</i> + 1</span>', '<span class="math">2<i>x</i> − 6</span>', '<span class="math"><i>x</i> − 1</span>'],
+        correct: 0,
+        steps: ['Можна розкрити дужки: <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup> − <i>x</i> − 6</span>.', 'Тоді <span class="math"><i>f\'</i>(<i>x</i>) = 2<i>x</i> − 1</span>.']
+      },
+      {
+        level: 2, topic: 'Правило частки', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = <span class="frac"><span class="num"><i>x</i> + 1</span><span class="den"><i>x</i> − 1</span></span></span>.',
+        options: ['<span class="math">−<span class="frac"><span class="num">2</span><span class="den">(<i>x</i> − 1)<sup>2</sup></span></span></span>', '<span class="math"><span class="frac"><span class="num">2</span><span class="den">(<i>x</i> − 1)<sup>2</sup></span></span></span>', '<span class="math"><span class="frac"><span class="num">1</span><span class="den">(<i>x</i> − 1)<sup>2</sup></span></span></span>', '<span class="math">0</span>'],
+        correct: 0,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = <span class="frac"><span class="num">1·(<i>x</i>−1) − (<i>x</i>+1)·1</span><span class="den">(<i>x</i>−1)<sup>2</sup></span></span> = <span class="frac"><span class="num">−2</span><span class="den">(<i>x</i>−1)<sup>2</sup></span></span></span>.']
+      },
+      {
+        level: 2, topic: 'Правило частки', type: 'input',
+        prompt: 'Обчисліть <span class="math"><i>f\'</i>(1)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = <span class="frac"><span class="num"><i>x</i><sup>2</sup></span><span class="den"><i>x</i> + 1</span></span></span>.',
+        answer: 0.75,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = <span class="frac"><span class="num">2<i>x</i>(<i>x</i>+1) − <i>x</i><sup>2</sup></span><span class="den">(<i>x</i>+1)<sup>2</sup></span></span> = <span class="frac"><span class="num"><i>x</i><sup>2</sup> + 2<i>x</i></span><span class="den">(<i>x</i>+1)<sup>2</sup></span></span></span>.', 'При <span class="math"><i>x</i> = 1</span>: <span class="math"><span class="frac"><span class="num">1 + 2</span><span class="den">4</span></span> = 0.75</span>.']
+      },
+      {
+        level: 2, topic: 'Похідна в точці', type: 'input',
+        prompt: 'Знайдіть <span class="math"><i>f\'</i>(9)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = 6<span class="sqrt"><span><i>x</i></span></span> + <i>x</i></span>.',
+        answer: 2,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = <span class="frac"><span class="num">3</span><span class="den"><span class="sqrt"><span><i>x</i></span></span></span></span> + 1</span>.', 'При <span class="math"><i>x</i> = 9</span>: <span class="math"><span class="frac"><span class="num">3</span><span class="den">3</span></span> + 1 = 1 + 1 = 2</span>.']
+      },
+      {
+        level: 2, topic: 'Похідна в точці', type: 'input',
+        prompt: 'Знайдіть <span class="math"><i>f\'</i>(1)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = <span class="frac"><span class="num">4</span><span class="den"><i>x</i></span></span> + 3<i>x</i></span>.',
+        answer: -1,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = −<span class="frac"><span class="num">4</span><span class="den"><i>x</i><sup>2</sup></span></span> + 3</span>.', 'При <span class="math"><i>x</i> = 1</span>: <span class="math">−4 + 3 = −1</span>.']
+      },
+      {
+        level: 2, topic: 'Правило добутку', type: 'input',
+        prompt: 'Знайдіть <span class="math"><i>f\'</i>(0)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = (2<i>x</i> + 3) · cos <i>x</i></span>.',
+        answer: 2,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 2 cos <i>x</i> − (2<i>x</i> + 3) sin <i>x</i></span>.', 'При <span class="math"><i>x</i> = 0</span>: <span class="math">2 · 1 − 3 · 0 = 2</span>.']
+      },
+
+      // ----- РІВЕНЬ 3: ДОСТАТНІЙ / ВИСОКИЙ (10 завдань) -----
+      {
+        level: 3, topic: 'Складена функція', type: 'mcq',
+        prompt: 'Знайдіть похідну складеної функції <span class="math"><i>f</i>(<i>x</i>) = (3<i>x</i> − 5)<sup>4</sup></span>.',
+        options: ['<span class="math">12(3<i>x</i> − 5)<sup>3</sup></span>', '<span class="math">4(3<i>x</i> − 5)<sup>3</sup></span>', '<span class="math">3(3<i>x</i> − 5)<sup>3</sup></span>', '<span class="math">12(3<i>x</i> − 5)<sup>4</sup></span>'],
+        correct: 0,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 4(3<i>x</i> − 5)<sup>3</sup> · (3<i>x</i> − 5)\' = 4(3<i>x</i> − 5)<sup>3</sup> · 3 = 12(3<i>x</i> − 5)<sup>3</sup></span>.']
+      },
+      {
+        level: 3, topic: 'Складена функція', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = sin(2<i>x</i> + 1)</span>.',
+        options: ['<span class="math">cos(2<i>x</i> + 1)</span>', '<span class="math">2 cos(2<i>x</i> + 1)</span>', '<span class="math">−2 cos(2<i>x</i> + 1)</span>', '<span class="math">2 sin(2<i>x</i> + 1)</span>'],
+        correct: 1,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = cos(2<i>x</i> + 1) · (2<i>x</i> + 1)\' = 2 cos(2<i>x</i> + 1)</span>.']
+      },
+      {
+        level: 3, topic: 'Складена функція', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = cos(4<i>x</i>)</span>.',
+        options: ['<span class="math">4 sin(4<i>x</i>)</span>', '<span class="math">−sin(4<i>x</i>)</span>', '<span class="math">−4 sin(4<i>x</i>)</span>', '<span class="math">−4 cos(4<i>x</i>)</span>'],
+        correct: 2,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = −sin(4<i>x</i>) · (4<i>x</i>)\' = −4 sin(4<i>x</i>)</span>.']
+      },
+      {
+        level: 3, topic: 'Складена функція', type: 'mcq',
+        prompt: 'Знайдіть похідну функції <span class="math"><i>f</i>(<i>x</i>) = <span class="sqrt"><span>2<i>x</i> + 5</span></span></span>.',
+        options: ['<span class="math"><span class="frac"><span class="num">1</span><span class="den"><span class="sqrt"><span>2<i>x</i> + 5</span></span></span></span></span>', '<span class="math"><span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span>2<i>x</i> + 5</span></span></span></span></span>', '<span class="math"><span class="frac"><span class="num">2</span><span class="den"><span class="sqrt"><span>2<i>x</i> + 5</span></span></span></span></span>', '<span class="math">2<span class="sqrt"><span>2<i>x</i> + 5</span></span></span>'],
+        correct: 0,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = <span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span>2<i>x</i> + 5</span></span></span></span> · 2 = <span class="frac"><span class="num">1</span><span class="den"><span class="sqrt"><span>2<i>x</i> + 5</span></span></span></span></span>.']
+      },
+      {
+        level: 3, topic: 'Кутовий коефіцієнт дотичної', type: 'input',
+        prompt: 'Знайдіть кутовий коефіцієнт <span class="math"><i>k</i></span> дотичної до графіка функції <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup> − 3<i>x</i> + 4</span> у точці <span class="math"><i>x</i><sub>0</sub> = 4</span>.',
+        answer: 5,
+        steps: ['Кутовий коефіцієнт дотичної: <span class="math"><i>k</i> = <i>f\'</i>(<i>x</i><sub>0</sub>)</span>.', '<span class="math"><i>f\'</i>(<i>x</i>) = 2<i>x</i> − 3</span> ⇒ <span class="math"><i>k</i> = 2 · 4 − 3 = 5</span>.']
+      },
+      {
+        level: 3, topic: 'Кутовий коефіцієнт дотичної', type: 'input',
+        prompt: 'Знайдіть кутовий коефіцієнт дотичної до графіка <span class="math"><i>f</i>(<i>x</i>) = 2<i>x</i><sup>3</sup> − <i>x</i></span> у точці <span class="math"><i>x</i><sub>0</sub> = −1</span>.',
+        answer: 5,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 6<i>x</i><sup>2</sup> − 1</span>.', '<span class="math"><i>k</i> = <i>f\'</i>(−1) = 6 · (−1)<sup>2</sup> − 1 = 6 − 1 = 5</span>.']
+      },
+      {
+        level: 3, topic: 'Рівняння дотичної', type: 'mcq',
+        prompt: 'Укажіть рівняння дотичної до графіка функції <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup></span> у точці <span class="math"><i>x</i><sub>0</sub> = 1</span>.',
+        options: ['<span class="math"><i>y</i> = 2<i>x</i> − 1</span>', '<span class="math"><i>y</i> = 2<i>x</i> + 1</span>', '<span class="math"><i>y</i> = <i>x</i> − 1</span>', '<span class="math"><i>y</i> = 2<i>x</i></span>'],
+        correct: 0,
+        steps: ['<span class="math"><i>f</i>(1) = 1</span>; <span class="math"><i>f\'</i>(<i>x</i>) = 2<i>x</i></span> ⇒ <span class="math"><i>f\'</i>(1) = 2</span>.', '<span class="math"><i>y</i> = 1 + 2(<i>x</i> − 1) = 2<i>x</i> − 1</span>.']
+      },
+      {
+        level: 3, topic: 'Складена функція (обчислення)', type: 'input',
+        prompt: 'Обчисліть <span class="math"><i>f\'</i>(2)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = (2<i>x</i> − 3)<sup>5</sup></span>.',
+        answer: 10,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 5(2<i>x</i> − 3)<sup>4</sup> · 2 = 10(2<i>x</i> − 3)<sup>4</sup></span>.', 'При <span class="math"><i>x</i> = 2</span>: <span class="math">10 · (4 − 3)<sup>4</sup> = 10</span>.']
+      },
+      {
+        level: 3, topic: 'Складена функція (обчислення)', type: 'input',
+        prompt: 'Обчисліть <span class="math"><i>f\'</i>(0)</span>, якщо <span class="math"><i>f</i>(<i>x</i>) = <span class="sqrt"><span>4<i>x</i> + 9</span></span></span>.',
+        answer: 0.67,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = <span class="frac"><span class="num">4</span><span class="den">2<span class="sqrt"><span>4<i>x</i> + 9</span></span></span></span> = <span class="frac"><span class="num">2</span><span class="den"><span class="sqrt"><span>4<i>x</i> + 9</span></span></span></span></span>.', 'При <span class="math"><i>x</i> = 0</span>: <span class="math"><span class="frac"><span class="num">2</span><span class="den">3</span></span> ≈ 0.67</span>.']
+      },
+      {
+        level: 3, topic: 'Точка, де f\'(x) = 0', type: 'input',
+        prompt: 'При якому значенні <span class="math"><i>x</i></span> похідна функції <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup> − 6<i>x</i> + 5</span> дорівнює <span class="math">0</span>?',
+        answer: 3,
+        steps: ['<span class="math"><i>f\'</i>(<i>x</i>) = 2<i>x</i> − 6</span>.', 'Розв\'яжемо рівняння <span class="math">2<i>x</i> − 6 = 0</span> ⇒ <span class="math"><i>x</i> = 3</span>.']
+      }
+    ];
+
+    // ============== ЛОГІКА ТРЕНАЖЕРА ==============
+    let currentFilter = 'all';
+    let filteredQuestions = [...questionBank];
+    let currentIndex = 0;
+    let selectedOption = null;
+    let answeredCurrent = false;
+    let totalCorrect = 0;
+    let totalAttempted = 0;
+    let streak = 0;
+
+    function setTrainerLevel(lvl) {
+      currentFilter = lvl;
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        const isActive = String(btn.dataset.lvl) === String(lvl);
+        btn.className = isActive
+          ? 'lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+          : 'lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      filteredQuestions = lvl === 'all'
+        ? [...questionBank]
+        : questionBank.filter(q => q.level === lvl);
+      currentIndex = 0;
+      renderTrainerQuestion();
+    }
+
+    function renderTrainerQuestion() {
+      const q = filteredQuestions[currentIndex];
+      selectedOption = null;
+      answeredCurrent = false;
+
+      const lvlNames = { 1: 'Рівень 1: Базовий', 2: 'Рівень 2: Середній', 3: 'Рівень 3: Достатній/Високий' };
+      const lvlColors = {
+        1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        2: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        3: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+      const badge = document.getElementById('q-badge');
+      badge.textContent = lvlNames[q.level];
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold border ${lvlColors[q.level]}`;
+
+      document.getElementById('q-topic').textContent = q.topic;
+      document.getElementById('q-number').textContent = `Завдання ${currentIndex + 1} / ${filteredQuestions.length}`;
+      document.getElementById('q-prompt').innerHTML = q.prompt;
+      document.getElementById('q-feedback').classList.add('hidden');
+      document.getElementById('q-solution').classList.add('hidden');
+      document.getElementById('btn-solution').textContent = "Покрокове розв'язання";
+      document.getElementById('q-solution-text').innerHTML = q.steps.map(s => `<p>• ${s}</p>`).join('');
+
+      const optionsDiv = document.getElementById('q-options');
+      const inputWrap = document.getElementById('q-input-wrap');
+
+      if (q.type === 'mcq') {
+        optionsDiv.classList.remove('hidden');
+        inputWrap.classList.add('hidden');
+        const letters = ['А', 'Б', 'В', 'Г'];
+        optionsDiv.innerHTML = q.options.map((opt, idx) => `
+          <button type="button" onclick="selectMcqOption(${idx})" id="opt-${idx}" class="mcq-btn flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-left transition">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="text-base font-semibold text-slate-800">${opt}</span>
+          </button>
+        `).join('');
+      } else {
+        optionsDiv.classList.add('hidden');
+        inputWrap.classList.remove('hidden');
+        document.getElementById('q-input').value = '';
+      }
+    }
+
+    function selectMcqOption(idx) {
+      if (answeredCurrent) return;
+      selectedOption = idx;
+      document.querySelectorAll('.mcq-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'mcq-btn flex items-center gap-3 p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-left transition shadow-sm';
+        } else {
+          btn.className = 'mcq-btn flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 text-left transition';
+        }
+      });
+    }
+
+    function checkTrainerAnswer() {
+      const q = filteredQuestions[currentIndex];
+      const fb = document.getElementById('q-feedback');
+      let isCorrect = false;
+
+      if (q.type === 'mcq') {
+        if (selectedOption === null) {
+          showToast('Оберіть один із варіантів відповіді!', true);
+          return;
+        }
+        isCorrect = selectedOption === q.correct;
+        document.querySelectorAll('.mcq-btn').forEach((btn, i) => {
+          if (i === q.correct) {
+            btn.className = 'mcq-btn flex items-center gap-3 p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left';
+          } else if (i === selectedOption && !isCorrect) {
+            btn.className = 'mcq-btn flex items-center gap-3 p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left';
+          }
+        });
+      } else {
+        const raw = document.getElementById('q-input').value.replace(',', '.');
+        const val = parseFloat(raw);
+        if (isNaN(val)) {
+          showToast('Введіть числове значення!', true);
+          return;
+        }
+        isCorrect = Math.abs(val - q.answer) < 0.02;
+      }
+
+      if (!answeredCurrent) {
+        totalAttempted++;
+        if (isCorrect) {
+          totalCorrect++;
+          streak++;
+        } else {
+          streak = 0;
+        }
+        answeredCurrent = true;
+        updateTrainerStats();
+      }
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.innerHTML = '✅ Правильно! Чудова робота!';
+      } else {
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.innerHTML = q.type === 'input'
+          ? `❌ Неправильно. Правильна відповідь: <strong>${q.answer}</strong>. Перегляньте розв'язання.`
+          : `❌ Неправильно. Перегляньте правильний варіант та покрокове розв'язання.`;
+      }
+    }
+
+    function updateTrainerStats() {
+      document.getElementById('hdr-score').textContent = `${totalCorrect}/${totalAttempted}`;
+      document.getElementById('hdr-streak').textContent = streak;
+      const pct = totalAttempted === 0 ? 0 : Math.round((totalCorrect / totalAttempted) * 100);
+      document.getElementById('trainer-accuracy').textContent = `${pct}%`;
+      document.getElementById('trainer-progress-bar').style.width = `${pct}%`;
+    }
+
+    function toggleSolution() {
+      const sol = document.getElementById('q-solution');
+      const btn = document.getElementById('btn-solution');
+      sol.classList.toggle('hidden');
+      btn.textContent = sol.classList.contains('hidden') ? "Покрокове розв'язання" : "Сховати розв'язання";
+    }
+
+    function nextTrainerQuestion() {
+      currentIndex = (currentIndex + 1) % filteredQuestions.length;
+      renderTrainerQuestion();
+    }
+
+    // ============== DRAG & DROP (3 РАУНДИ) ==============
+    let currentDndRound = 1;
+    let selectedCardId = null;
+
+    const dndRounds = {
+      1: [
+        { id: 'r1-1', prompt: '<span class="math">(<i>C</i>)\'</span>', answer: '<span class="math">0</span>' },
+        { id: 'r1-2', prompt: '<span class="math">(<i>x</i>)\'</span>', answer: '<span class="math">1</span>' },
+        { id: 'r1-3', prompt: '<span class="math">(<i>x<sup>n</sup></i>)\'</span>', answer: '<span class="math"><i>nx</i><sup><i>n</i>−1</sup></span>' },
+        { id: 'r1-4', prompt: '<span class="math">(<span class="sqrt"><span><i>x</i></span></span>)\'</span>', answer: '<span class="math"><span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span><i>x</i></span></span></span></span></span>' },
+        { id: 'r1-5', prompt: '<span class="math">(<span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>)\'</span>', answer: '<span class="math">−<span class="frac"><span class="num">1</span><span class="den"><i>x</i><sup>2</sup></span></span></span>' },
+        { id: 'r1-6', prompt: '<span class="math">(sin <i>x</i>)\'</span>', answer: '<span class="math">cos <i>x</i></span>' },
+        { id: 'r1-7', prompt: '<span class="math">(cos <i>x</i>)\'</span>', answer: '<span class="math">−sin <i>x</i></span>' },
+        { id: 'r1-8', prompt: '<span class="math">(tg <i>x</i>)\'</span>', answer: '<span class="math"><span class="frac"><span class="num">1</span><span class="den">cos<sup>2</sup><i>x</i></span></span></span>' },
+        { id: 'r1-9', prompt: '<span class="math">(ctg <i>x</i>)\'</span>', answer: '<span class="math">−<span class="frac"><span class="num">1</span><span class="den">sin<sup>2</sup><i>x</i></span></span></span>' }
+      ],
+      2: [
+        { id: 'r2-1', prompt: 'Похідна суми', answer: '<span class="math">(<i>u + v</i>)\' = <i>u\' + v\'</i></span>' },
+        { id: 'r2-2', prompt: 'Похідна добутку', answer: '<span class="math">(<i>uv</i>)\' = <i>u\'v + uv\'</i></span>' },
+        { id: 'r2-3', prompt: 'Похідна частки', answer: '<span class="math"><span class="frac"><span class="num"><i>u\'v − uv\'</i></span><span class="den"><i>v</i><sup>2</sup></span></span></span>' },
+        { id: 'r2-4', prompt: 'Сталий множник', answer: '<span class="math">(<i>C · u</i>)\' = <i>C · u\'</i></span>' },
+        { id: 'r2-5', prompt: 'Складена функція', answer: '<span class="math"><i>f\'</i>(<i>g</i>(<i>x</i>)) · <i>g\'</i>(<i>x</i>)</span>' },
+        { id: 'r2-6', prompt: 'Кутовий коефіцієнт дотичної', answer: '<span class="math"><i>k</i> = tg <i>α</i> = <i>f\'</i>(<i>x</i><sub>0</sub>)</span>' }
+      ],
+      3: [
+        { id: 'r3-1', prompt: '<span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>5</sup> − 2<i>x</i></span>', answer: '<span class="math">5<i>x</i><sup>4</sup> − 2</span>' },
+        { id: 'r3-2', prompt: '<span class="math"><i>f</i>(<i>x</i>) = 3<i>x</i><sup>2</sup> + 7<i>x</i> − 4</span>', answer: '<span class="math">6<i>x</i> + 7</span>' },
+        { id: 'r3-3', prompt: '<span class="math"><i>f</i>(<i>x</i>) = 2 sin <i>x</i> + cos <i>x</i></span>', answer: '<span class="math">2 cos <i>x</i> − sin <i>x</i></span>' },
+        { id: 'r3-4', prompt: '<span class="math"><i>f</i>(<i>x</i>) = (2<i>x</i> + 1)<sup>3</sup></span>', answer: '<span class="math">6(2<i>x</i> + 1)<sup>2</sup></span>' },
+        { id: 'r3-5', prompt: '<span class="math"><i>f</i>(<i>x</i>) = sin(3<i>x</i>)</span>', answer: '<span class="math">3 cos(3<i>x</i>)</span>' },
+        { id: 'r3-6', prompt: '<span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>4</sup> + 10</span>', answer: '<span class="math">4<i>x</i><sup>3</sup></span>' }
+      ]
+    };
+
+    function setDndRound(r) {
+      currentDndRound = r;
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`dnd-btn-${n}`).className = n === r
+          ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      resetDndRound();
+    }
+
+    function createDndCard(item) {
+      const el = document.createElement('div');
+      el.className = 'dnd-card cursor-grab px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 shadow-sm text-sm font-semibold text-slate-800 flex items-center justify-center min-h-[42px]';
+      el.draggable = true;
+      el.id = `card-${item.id}`;
+      el.dataset.matchId = item.id;
+      el.innerHTML = item.answer;
+
+      el.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', el.id);
+        selectDndCard(el.id);
+      });
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        selectDndCard(el.id);
+      });
+      return el;
+    }
+
+    function selectDndCard(id) {
+      document.querySelectorAll('.dnd-card').forEach(c => c.classList.remove('selected'));
+      if (selectedCardId === id) {
+        selectedCardId = null;
+        return;
+      }
+      selectedCardId = id;
+      const el = document.getElementById(id);
+      if (el) el.classList.add('selected');
+    }
+
+    function clearCardStyles(el) {
+      el.classList.remove('selected', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+    }
+
+    function resetDndRound() {
+      selectedCardId = null;
+      const items = dndRounds[currentDndRound];
+      const bank = document.getElementById('dnd-bank');
+      const grid = document.getElementById('dnd-grid');
+      bank.innerHTML = '';
+      grid.innerHTML = '';
+
+      bank.onclick = () => {
+        if (selectedCardId) {
+          const el = document.getElementById(selectedCardId);
+          if (el) {
+            clearCardStyles(el);
+            bank.appendChild(el);
+            selectedCardId = null;
+          }
+        }
+      };
+
+      const shuffled = [...items].sort(() => Math.random() - 0.5);
+      shuffled.forEach(item => bank.appendChild(createDndCard(item)));
+
+      items.forEach(item => {
+        const slot = document.createElement('div');
+        slot.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex flex-col gap-2.5';
+        slot.innerHTML = `
+          <div class="text-sm font-bold text-slate-800">${item.prompt}</div>
+          <div class="dnd-slot min-h-[52px] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-1.5 flex items-center justify-center" data-expected="${item.id}">
+            <span class="slot-placeholder text-xs text-slate-400">Перетягніть картку</span>
+          </div>
+        `;
+        const dropZone = slot.querySelector('.dnd-slot');
+
+        dropZone.addEventListener('dragover', e => {
+          e.preventDefault();
+          dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+          e.preventDefault();
+          dropZone.classList.remove('drag-over');
+          const id = e.dataTransfer.getData('text/plain');
+          placeCardInSlot(id, dropZone, bank);
+        });
+        dropZone.addEventListener('click', () => {
+          if (selectedCardId) {
+            placeCardInSlot(selectedCardId, dropZone, bank);
+          }
+        });
+
+        grid.appendChild(slot);
+      });
+
+      document.getElementById('dnd-status').textContent = 'Заповніть усі слоти та натисніть «Перевірити».';
+    }
+
+    function placeCardInSlot(cardElId, dropZone, bank) {
+      const cardEl = document.getElementById(cardElId);
+      if (!cardEl) return;
+      // Якщо у слоті вже є картка — повернути її у банк
+      const existing = dropZone.querySelector('.dnd-card');
+      if (existing && existing !== cardEl) {
+        clearCardStyles(existing);
+        bank.appendChild(existing);
+      }
+      const placeholder = dropZone.querySelector('.slot-placeholder');
+      if (placeholder) placeholder.classList.add('hidden');
+      clearCardStyles(cardEl);
+      dropZone.appendChild(cardEl);
+      selectedCardId = null;
+    }
+
+    function checkDndRound() {
+      const slots = document.querySelectorAll('.dnd-slot');
+      let correct = 0;
+      const total = slots.length;
+
+      slots.forEach(slot => {
+        const expected = slot.dataset.expected;
+        const card = slot.querySelector('.dnd-card');
+        if (card) {
+          clearCardStyles(card);
+          if (card.dataset.matchId === expected) {
+            card.classList.add('border-emerald-500', 'bg-emerald-50');
+            correct++;
+          } else {
+            card.classList.add('border-rose-500', 'bg-rose-50');
+          }
+        }
+      });
+
+      const pct = Math.round((correct / total) * 100);
+      document.getElementById('hdr-dnd').textContent = `${pct}%`;
+      document.getElementById('dnd-status').innerHTML = correct === total
+        ? `<span class="text-emerald-700">🎉 Ідеально! ${correct}/${total} правильних пар (${pct}%).</span>`
+        : `Правильно: <strong>${correct} з ${total}</strong> (${pct}%). Помилкові картки підсвічено червоним.`;
+    }
+
+    // ============== ІНІЦІАЛІЗАЦІЯ ==============
+    window.onload = () => {
+      renderTrainerQuestion();
+      resetDndRound();
+      document.getElementById('q-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') checkTrainerAnswer();
+      });
+    };
+  </script>
+</body>
+</html>
