@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="uk" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Логарифмічна функція • 11 клас (за програмою Істера)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    .drag-chip {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .drag-chip:hover { transform: translateY(-1px); }
+    .dragging { opacity: 0.5; transform: scale(0.97); }
+    .drag-over {
+      border-color: #4f46e5 !important;
+      background-color: rgba(79, 70, 229, 0.08) !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+    }
+    .selected-chip {
+      border-color: #4f46e5 !important;
+      background-color: rgba(79, 70, 229, 0.12) !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+              log
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                Логарифмічна функція. Рівняння та нерівності
+              </h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                11 клас • Алгебра і початки аналізу (за програмою О. С. Істера)
+              </p>
+            </div>
+          </div>
+
+          <!-- Theme toggle on mobile -->
+          <button type="button" onclick="toggleTheme()" aria-label="Змінити тему"
+            class="xl:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm">
+            <span class="theme-icon">🌙</span>
+          </button>
+        </div>
+
+        <!-- Tabs + Progress + Theme -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <nav class="flex flex-wrap bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 gap-1" role="tablist">
+            <button id="tab-trainer" onclick="switchTab('trainer')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              Тренажер (31 варіант)
+            </button>
+            <button id="tab-sim" onclick="switchTab('sim')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              Симулятор графіка
+            </button>
+            <button id="tab-dnd" onclick="switchTab('dnd')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              Вправи Drag-and-Drop
+            </button>
+            <button id="tab-cheat" onclick="switchTab('cheat')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              Довідник формул
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Прогрес:</span>
+            <div class="w-16 sm:w-20 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="overall-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="overall-progress-text" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">0%</span>
+          </div>
+
+          <button type="button" onclick="toggleTheme()" aria-label="Змінити тему"
+            class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition">
+            <span class="theme-icon">🌙</span>
+            <span class="theme-label">Темна</span>
+          </button>
+
+          <button type="button" onclick="openResetModal()"
+            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 transition">
+            Скинути
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Area -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: TRAINER (31 VARIANTS) ==================== -->
+    <section id="section-trainer" class="space-y-6">
+      <!-- Variant Controls -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="variant-select" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Варіант:</label>
+            <select id="variant-select" onchange="selectVariant(Number(this.value))"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </select>
+
+            <button type="button" onclick="generateNextVariant()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              Згенерувати наступний варіант
+            </button>
+            <button type="button" onclick="randomVariant()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-sm font-semibold transition">
+              Випадковий варіант
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div id="variant-score-badge" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold border border-slate-200 dark:border-slate-700">
+              Бали: 0 / 10
+            </div>
+            <div id="variant-grade-badge" class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-sm font-bold border border-emerald-200 dark:border-emerald-800">
+              Оцінка: — / 12
+            </div>
+          </div>
+        </div>
+
+        <!-- Variant progress bar -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span id="variant-meta-text">Варіант 0 (Базовий демонстраційний) • 10 різнорівневих завдань</span>
+            <span id="variant-progress-label">Перевірено: 0 / 10</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="variant-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks List -->
+      <div id="tasks-container" class="space-y-4"></div>
+
+      <!-- Bottom Check All Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white text-base">Завершили варіант?</h3>
+          <p id="summary-text" class="text-sm text-slate-500 dark:text-slate-400">Натисніть кнопку справа, щоб перевірити одразу всі 10 завдань та отримати оцінку за 12-бальною шкалою.</p>
+        </div>
+        <button type="button" onclick="checkAllTasks()"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+          Перевірити весь варіант
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GRAPH SIMULATOR ==================== -->
+    <section id="section-sim" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Canvas Column -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Інтерактивний симулятор графіка</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Досліджуйте перетворення <span class="math-inline" data-tex="y = k \cdot \log_a(x - m) + n"></span>
+              </p>
+            </div>
+            <div id="sim-formula-pill" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 font-semibold text-sm"></div>
+          </div>
+
+          <div id="sim-warning" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3.5 py-2 text-xs sm:text-sm text-amber-800 dark:text-amber-200 font-medium"></div>
+
+          <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyPreset(2, 0, 0, 1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition">y = log₂ x</button>
+            <button type="button" onclick="applyPreset(0.5, 0, 0, 1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition">y = log₀.₅ x</button>
+            <button type="button" onclick="applyPreset(Math.E, 0, 0, 1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition">y = ln x</button>
+            <button type="button" onclick="applyPreset(10, 0, 0, 1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition">y = lg x</button>
+            <button type="button" onclick="applyPreset(2, 2, 1, 1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition">y = log₂(x−2)+1</button>
+            <button type="button" onclick="applyPreset(2, 0, 0, 1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition">Скинути</button>
+          </div>
+        </div>
+
+        <!-- Controls + Analytics Column -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- Sliders Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm uppercase tracking-wide">Параметри функції</h3>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="font-semibold">Основа <span class="math-inline" data-tex="a"></span></span>
+                <span id="val-a" class="font-bold text-indigo-600 dark:text-indigo-400">2.0</span>
+              </div>
+              <input id="slider-a" type="range" min="0.2" max="5" step="0.1" value="2" oninput="onSimChange()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400"><span>0.2</span><span>a ≠ 1</span><span>5.0</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="font-semibold">Зсув по осі X: <span class="math-inline" data-tex="m"></span></span>
+                <span id="val-m" class="font-bold text-indigo-600 dark:text-indigo-400">0</span>
+              </div>
+              <input id="slider-m" type="range" min="-5" max="5" step="0.5" value="0" oninput="onSimChange()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="font-semibold">Зсув по осі Y: <span class="math-inline" data-tex="n"></span></span>
+                <span id="val-n" class="font-bold text-indigo-600 dark:text-indigo-400">0</span>
+              </div>
+              <input id="slider-n" type="range" min="-5" max="5" step="0.5" value="0" oninput="onSimChange()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="font-semibold">Коефіцієнт <span class="math-inline" data-tex="k"></span></span>
+                <span id="val-k" class="font-bold text-indigo-600 dark:text-indigo-400">1.0</span>
+              </div>
+              <input id="slider-k" type="range" min="-3" max="3" step="0.5" value="1" oninput="onSimChange()" class="w-full" />
+            </div>
+
+            <!-- Toggles -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-sm">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="toggle-asym" type="checkbox" checked onchange="drawGraph()" class="rounded text-indigo-600" />
+                <span>Вертикальна асимптота <span class="math-inline" data-tex="x = m"></span></span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="toggle-base" type="checkbox" onchange="drawGraph()" class="rounded text-indigo-600" />
+                <span>Опорна функція <span class="math-inline" data-tex="y = \log_a x"></span></span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="toggle-inv" type="checkbox" onchange="drawGraph()" class="rounded text-indigo-600" />
+                <span>Обернена <span class="math-inline" data-tex="y = a^x"></span> та пряма <span class="math-inline" data-tex="y = x"></span></span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="toggle-pts" type="checkbox" checked onchange="drawGraph()" class="rounded text-indigo-600" />
+                <span>Ключові точки (<span class="math-inline" data-tex="x = m+1,\; m+a"></span>)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Analytical Panel -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-3 text-sm">
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm uppercase tracking-wide">Аналітична панель</h3>
+            <div class="flex justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              <span class="text-slate-500 dark:text-slate-400">Область визначення:</span>
+              <span id="stat-domain" class="font-semibold text-right"></span>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              <span class="text-slate-500 dark:text-slate-400">Область значень:</span>
+              <span id="stat-range" class="font-semibold text-right">(-∞; +∞)</span>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              <span class="text-slate-500 dark:text-slate-400">Монотонність:</span>
+              <span id="stat-mono" class="font-semibold text-right"></span>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              <span class="text-slate-500 dark:text-slate-400">Нуль функції:</span>
+              <span id="stat-zero" class="font-semibold text-right"></span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500 dark:text-slate-400">Асимптота:</span>
+              <span id="stat-asym" class="font-semibold text-right"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DRAG & DROP ==================== -->
+    <section id="section-dnd" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Інтерактивні вправи Drag-and-Drop</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Перетягуйте картки мишею або натисніть на картку, а потім на потрібний слот (працює на смартфонах та планшетах).
+          </p>
+        </div>
+        <div id="dnd-total-score" class="px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200 dark:border-indigo-800 shrink-0">
+          Загальний бал DnD: 0 / 19
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Вправа 1 • 6 балів</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Співставлення властивостей та формул логарифмів</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkDnd(1)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Перевірити</button>
+            <button type="button" onclick="revealDnd(1)" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-semibold transition">Показати правильну відповідь</button>
+            <button type="button" onclick="resetDnd(1)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">Скинути</button>
+          </div>
+        </div>
+        <div id="dnd-bank-1" class="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 min-h-[60px]"></div>
+        <div id="dnd-slots-1" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="dnd-feedback-1" class="hidden text-sm font-semibold"></div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Вправа 2 • 8 балів</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Сортування функцій за монотонністю</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkDnd(2)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Перевірити</button>
+            <button type="button" onclick="revealDnd(2)" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-semibold transition">Показати правильну відповідь</button>
+            <button type="button" onclick="resetDnd(2)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">Скинути</button>
+          </div>
+        </div>
+        <div id="dnd-bank-2" class="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 min-h-[60px]"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="bucket-inc" class="rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 min-h-[170px] flex flex-col gap-2.5 transition">
+            <div class="font-bold text-emerald-800 dark:text-emerald-300 text-sm border-b border-emerald-200 dark:border-emerald-800 pb-2">
+              ↗ Зростаюча (<span class="math-inline" data-tex="a > 1"></span>)
+            </div>
+            <div class="bucket-items flex flex-wrap gap-2"></div>
+          </div>
+          <div id="bucket-dec" class="rounded-2xl border-2 border-dashed border-rose-300 dark:border-rose-700 bg-rose-50/40 dark:bg-rose-950/20 p-4 min-h-[170px] flex flex-col gap-2.5 transition">
+            <div class="font-bold text-rose-800 dark:text-rose-300 text-sm border-b border-rose-200 dark:border-rose-800 pb-2">
+              ↘ Спадаюча (<span class="math-inline" data-tex="0 < a < 1"></span>)
+            </div>
+            <div class="bucket-items flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+        <div id="dnd-feedback-2" class="hidden text-sm font-semibold"></div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Вправа 3 • 5 балів</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              Відновлення алгоритму розв’язування нерівності <span class="math-inline" data-tex="\log_{0.5}(2x - 4) > -2"></span>
+            </h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkDnd(3)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Перевірити</button>
+            <button type="button" onclick="revealDnd(3)" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-semibold transition">Показати правильну відповідь</button>
+            <button type="button" onclick="resetDnd(3)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">Скинути</button>
+          </div>
+        </div>
+        <div id="dnd-bank-3" class="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 min-h-[60px]"></div>
+        <div id="dnd-slots-3" class="space-y-2.5"></div>
+        <div id="dnd-feedback-3" class="hidden text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CHEAT SHEET ==================== -->
+    <section id="section-cheat" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Довідник формул (за програмою О. С. Істера)</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Логарифмом додатного числа <span class="math-inline" data-tex="b"></span> за основою <span class="math-inline" data-tex="a \; (a>0,\; a\neq 1)"></span> називають показник степеня, до якого треба піднести <span class="math-inline" data-tex="a"></span>, щоб отримати <span class="math-inline" data-tex="b"></span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-bold text-sm sm:text-base">
+            Основні властивості логарифмів
+          </div>
+          <table class="w-full text-sm text-left">
+            <tbody id="cheat-props-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-bold text-sm sm:text-base">
+            Функція, рівняння та нерівності
+          </div>
+          <table class="w-full text-sm text-left">
+            <tbody id="cheat-eq-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Скинути весь прогрес?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        Будуть очищені ваші відповіді у всіх 31 варіантах тренажера та результати вправ Drag-and-Drop.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">Скасувати</button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Так, скинути</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. STATE & STORAGE
+       ========================================================================== */
+    const STORAGE_KEY = 'ister11_logarithms_state_v1';
+    const MAX_VARIANT_INDEX = 30; // Variant 0..30 => 31 variants total
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      activeTab: 'trainer',
+      currentVariant: 0,
+      unlockedMaxVariant: 0,
+      answers: {},   // key: `${v}-${taskId}`
+      checked: {},   // key: `${v}-${taskId}` -> { isCorrect }
+      solutions: {}, // key: `${v}-${taskId}` -> boolean
+      dnd: {
+        ex1: { placements: {}, checked: null },
+        ex2: { buckets: { inc: [], dec: [] }, checked: null },
+        ex3: { placements: {}, checked: null },
+      }
+    };
+
+    let state = loadState();
+    let selectedChip = null; // { ex, itemId }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const p = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...p,
+          dnd: {
+            ex1: { ...structuredClone(DEFAULT_STATE.dnd.ex1), ...(p.dnd?.ex1 || {}) },
+            ex2: { ...structuredClone(DEFAULT_STATE.dnd.ex2), ...(p.dnd?.ex2 || {}) },
+            ex3: { ...structuredClone(DEFAULT_STATE.dnd.ex3), ...(p.dnd?.ex3 || {}) },
+          }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /* ==========================================================================
+       2. THEME
+       ========================================================================== */
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.querySelectorAll('.theme-icon').forEach(el => el.textContent = isDark ? '☀️' : '🌙');
+      document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Світла' : 'Темна');
+      if (state.activeTab === 'sim') drawGraph();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    /* ==========================================================================
+       3. SEEDED PRNG (Mulberry32)
+       ========================================================================== */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+    function randInt(rng, min, max) { return Math.floor(rng() * (max - min + 1)) + min; }
+
+    /* ==========================================================================
+       4. MULTI-LEVEL TASK GENERATOR (10 TASKS x 31 VARIANTS)
+       ========================================================================== */
+    function generateVariantTasks(v) {
+      const rng = mulberry32(v * 2654435761 + 1337);
+
+      // --- Task 1 (Початковий): Compute log_a(a^p) ---
+      const base1 = v === 0 ? 2 : pick(rng, [2, 3, 4, 5]);
+      const pow1 = v === 0 ? 5 : randInt(rng, 2, 4);
+      const arg1 = Math.pow(base1, pow1);
+      const t1Opts = [String(pow1), String(pow1 + 1), String(pow1 - 1), String(base1)];
+
+      // --- Task 2 (Початковий): Monotonicity ---
+      const monoBases = [
+        { tex: '2', inc: true },
+        { tex: '0.5', inc: false },
+        { tex: '3', inc: true },
+        { tex: '\\frac{1}{3}', inc: false },
+        { tex: '10', inc: true },
+        { tex: '0.7', inc: false },
+      ];
+      const mb = v === 0 ? monoBases[1] : pick(rng, monoBases);
+      const correctMono = mb.inc ? 'Зростає на (0; +∞)' : 'Спадає на (0; +∞)';
+
+      // --- Task 3 (Середній): Domain of y = log_a(kx - b) ---
+      const k3 = v === 0 ? 2 : pick(rng, [2, 3, 4]);
+      const x3 = v === 0 ? 3 : randInt(rng, 1, 5);
+      const b3 = k3 * x3;
+
+      // --- Task 4 (Середній): Simple equation log_a(x - c) = p ---
+      const a4 = v === 0 ? 2 : pick(rng, [2, 3]);
+      const p4 = v === 0 ? 3 : randInt(rng, 1, 3);
+      const c4 = v === 0 ? 1 : randInt(rng, 1, 5);
+      const rhs4 = Math.pow(a4, p4);
+      const ans4 = rhs4 + c4;
+
+      // --- Task 5 (Середній): Compare log_a(u) and log_a(w) ---
+      const inc5 = v === 0 ? false : rng() > 0.5;
+      const a5Tex = inc5 ? '3' : '\\frac{1}{2}';
+      const u5 = randInt(rng, 3, 6);
+      const w5 = u5 + randInt(rng, 1, 4);
+      const cmpSign = inc5 ? '<' : '>';
+
+      // --- Task 6 (Достатній): Potentiation log_a(2x - 1) = log_a(x + d) ---
+      const a6 = v === 0 ? 5 : pick(rng, [2, 3, 5, 7]);
+      const d6 = v === 0 ? 4 : randInt(rng, 2, 7);
+      // 2x - 1 = x + d => x = d + 1 (always > 0.5 and > -d)
+      const ans6 = d6 + 1;
+
+      // --- Task 7 (Достатній): Inequality a > 1: log_a(x - c7) > p7 ---
+      const a7 = v === 0 ? 2 : pick(rng, [2, 3]);
+      const p7 = v === 0 ? 2 : randInt(rng, 1, 2);
+      const c7 = v === 0 ? 1 : randInt(rng, 1, 4);
+      const lim7 = Math.pow(a7, p7) + c7;
+
+      // --- Task 8 (Достатній): Inequality 0 < a < 1: log_{0.5}(x - c8) > -p8 ---
+      const p8 = v === 0 ? 2 : randInt(rng, 1, 3);
+      const c8 = v === 0 ? 2 : randInt(rng, 1, 4);
+      const upper8 = c8 + Math.pow(2, p8);
+
+      // --- Task 9 (Високий): Quadratic substitution log_2^2(x) - (r1+r2)log_2(x) + r1*r2 = 0 ---
+      const r1 = v === 0 ? 1 : randInt(rng, 0, 1);
+      const r2 = v === 0 ? 2 : randInt(rng, 2, 3);
+      const sumR = r1 + r2;
+      const prodR = r1 * r2;
+      const root1 = Math.pow(2, r1);
+      const root2 = Math.pow(2, r2);
+      const prodText = prodR === 0 ? '' : ` + ${prodR}`;
+
+      // --- Task 10 (Високий): Inequality with OДЗ: log_2(x - c10) <= p10 ---
+      const c10 = v === 0 ? 3 : randInt(rng, 1, 5);
+      const p10 = v === 0 ? 2 : randInt(rng, 1, 3);
+      const hi10 = c10 + Math.pow(2, p10);
+
+      return [
+        {
+          id: 1, level: 'Початковий', type: 'mcq',
+          promptTex: `\\text{Обчисліть } \\log_{${base1}} ${arg1}`,
+          options: t1Opts,
+          answer: String(pow1),
+          steps: `За означенням логарифма шукаємо показник степеня: ${base1}^{${pow1}} = ${arg1}. Отже, відповідь: ${pow1}.`
+        },
+        {
+          id: 2, level: 'Початковий', type: 'mcq',
+          promptTex: `\\text{Визначте монотонність функції } y = \\log_{${mb.tex}} x`,
+          options: ['Зростає на (0; +∞)', 'Спадає на (0; +∞)', 'Спадає на (-∞; 0)', 'Є сталою функцією'],
+          answer: correctMono,
+          steps: `Основа логарифма a = ${mb.tex}. Оскільки ${mb.inc ? 'a > 1' : '0 < a < 1'}, функція ${correctMono.toLowerCase()}.`
+        },
+        {
+          id: 3, level: 'Середній', type: 'text',
+          placeholder: 'Наприклад: (3; +∞)',
+          promptTex: `\\text{Знайдіть область визначення функції } y = \\log_{2}(${k3}x - ${b3})`,
+          accepted: [`(${x3};+∞)`, `(${x3};+inf)`, `(${x3};∞)`, `x>${x3}`],
+          answerDisplay: `(${x3}; +∞)`,
+          steps: `ОДЗ: ${k3}x - ${b3} > 0 ⇒ ${k3}x > ${b3} ⇒ x > ${x3}. Отже, D(y) = (${x3}; +∞).`
+        },
+        {
+          id: 4, level: 'Середній', type: 'text',
+          placeholder: 'Введіть число',
+          promptTex: `\\text{Розв’яжіть рівняння } \\log_{${a4}}(x - ${c4}) = ${p4}`,
+          accepted: [String(ans4)],
+          answerDisplay: String(ans4),
+          steps: `За означенням логарифма: x - ${c4} = ${a4}^{${p4}} = ${rhs4} ⇒ x = ${ans4}. Перевірка ОДЗ: ${ans4} - ${c4} = ${rhs4} > 0.`
+        },
+        {
+          id: 5, level: 'Середній', type: 'mcq',
+          promptTex: `\\text{Порівняйте числа } \\log_{${a5Tex}} ${u5} \\text{ та } \\log_{${a5Tex}} ${w5}`,
+          options: ['<', '>', '='],
+          answer: cmpSign,
+          steps: `Оскільки основа a = ${a5Tex} (${inc5 ? 'a > 1, функція зростає' : '0 < a < 1, функція спадає'}), а ${u5} < ${w5}, знак між логарифмами буде «${cmpSign}».`
+        },
+        {
+          id: 6, level: 'Достатній', type: 'text',
+          placeholder: 'Введіть корінь',
+          promptTex: `\\text{Розв’яжіть рівняння } \\log_{${a6}}(2x - 1) = \\log_{${a6}}(x + ${d6})`,
+          accepted: [String(ans6)],
+          answerDisplay: String(ans6),
+          steps: `Потенціюємо: 2x - 1 = x + ${d6} ⇒ x = ${ans6}. Перевірка ОДЗ: 2·${ans6} - 1 = ${2*ans6-1} > 0 та ${ans6} + ${d6} = ${ans6+d6} > 0.`
+        },
+        {
+          id: 7, level: 'Достатній', type: 'text',
+          placeholder: 'Наприклад: (5; +∞)',
+          promptTex: `\\text{Розв’яжіть нерівність } \\log_{${a7}}(x - ${c7}) > ${p7}`,
+          accepted: [`(${lim7};+∞)`, `(${lim7};+inf)`, `x>${lim7}`],
+          answerDisplay: `(${lim7}; +∞)`,
+          steps: `Основа ${a7} > 1, знак зберігається: x - ${c7} > ${a7}^{${p7}} = ${Math.pow(a7,p7)} ⇒ x > ${lim7}.`
+        },
+        {
+          id: 8, level: 'Достатній', type: 'text',
+          placeholder: 'Наприклад: (2; 6)',
+          promptTex: `\\text{Розв’яжіть нерівність } \\log_{0.5}(x - ${c8}) > -${p8}`,
+          accepted: [`(${c8};${upper8})`],
+          answerDisplay: `(${c8}; ${upper8})`,
+          steps: `ОДЗ: x > ${c8}. Оскільки 0 < 0.5 < 1, змінюємо знак: x - ${c8} < 0.5^{-${p8}} = ${Math.pow(2,p8)} ⇒ x < ${upper8}. Перетин: (${c8}; ${upper8}).`
+        },
+        {
+          id: 9, level: 'Високий', type: 'text',
+          placeholder: 'Корені через крапку з комою: 2; 4',
+          promptTex: `\\text{Розв’яжіть рівняння } \\log_2^2 x - ${sumR}\\log_2 x${prodText} = 0`,
+          accepted: [`${root1};${root2}`, `${root2};${root1}`],
+          answerDisplay: `${root1}; ${root2}`,
+          steps: `Заміна t = log₂x: t² - ${sumR}t${prodText} = 0 ⇒ t₁ = ${r1}, t₂ = ${r2}. Повертаємось: x₁ = 2^{${r1}} = ${root1}, x₂ = 2^{${r2}} = ${root2}.`
+        },
+        {
+          id: 10, level: 'Високий', type: 'text',
+          placeholder: 'Наприклад: (3; 7]',
+          promptTex: `\\text{Розв’яжіть нерівність } \\log_2(x - ${c10}) \\le ${p10}`,
+          accepted: [`(${c10};${hi10}]`],
+          answerDisplay: `(${c10}; ${hi10}]`,
+          steps: `ОДЗ: x > ${c10}. Основа 2 > 1: x - ${c10} ≤ 2^{${p10}} = ${Math.pow(2,p10)} ⇒ x ≤ ${hi10}. З урахуванням ОДЗ: (${c10}; ${hi10}].`
+        }
+      ];
+    }
+
+    function normalizeAns(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/,/g, '.')
+        .replace(/−|–|—/g, '-')
+        .replace(/inf/g, '∞')
+        .replace(/∞\)/g, '∞)');
+    }
+
+    function checkTaskAnswer(task, userVal) {
+      if (task.type === 'mcq') return userVal === task.answer;
+      const n = normalizeAns(userVal);
+      if (!n) return false;
+      return task.accepted.some(acc => normalizeAns(acc) === n);
+    }
+
+    /* ==========================================================================
+       5. TRAINER UI
+       ========================================================================== */
+    function initVariantSelect() {
+      const sel = document.getElementById('variant-select');
+      sel.innerHTML = '';
+      for (let i = 0; i <= MAX_VARIANT_INDEX; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i === 0 ? 'Варіант 0 (Базовий демонстраційний)' : `Варіант ${i}`;
+        sel.appendChild(opt);
+      }
+      sel.value = state.currentVariant;
+    }
+
+    function selectVariant(v) {
+      state.currentVariant = Math.max(0, Math.min(MAX_VARIANT_INDEX, v));
+      state.unlockedMaxVariant = Math.max(state.unlockedMaxVariant, state.currentVariant);
+      saveState();
+      renderTrainer();
+    }
+
+    function generateNextVariant() {
+      if (state.currentVariant >= MAX_VARIANT_INDEX) {
+        showToast('Доступно максимум 31 варіант (Варіант 0 … Варіант 30).', 'info');
+        return;
+      }
+      state.currentVariant += 1;
+      state.unlockedMaxVariant = Math.max(state.unlockedMaxVariant, state.currentVariant);
+      saveState();
+      initVariantSelect();
+      renderTrainer();
+      showToast(`Відкрито Варіант ${state.currentVariant}!`, 'success');
+    }
+
+    function randomVariant() {
+      state.currentVariant = Math.floor(Math.random() * (MAX_VARIANT_INDEX + 1));
+      saveState();
+      initVariantSelect();
+      renderTrainer();
+      showToast(`Обрано випадковий Варіант ${state.currentVariant}.`, 'info');
+    }
+
+    function levelBadgeClass(level) {
+      if (level === 'Початковий') return 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300';
+      if (level === 'Середній') return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300';
+      if (level === 'Достатній') return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
+      return 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
+    }
+
+    function renderTrainer() {
+      const v = state.currentVariant;
+      const tasks = generateVariantTasks(v);
+      const container = document.getElementById('tasks-container');
+
+      document.getElementById('variant-meta-text').textContent =
+        v === 0 ? 'Варіант 0 (Базовий демонстраційний) • 10 різнорівневих завдань'
+                : `Варіант ${v} з ${MAX_VARIANT_INDEX} • Детермінований генератор (Mulberry32)`;
+
+      container.innerHTML = tasks.map(t => {
+        const key = `${v}-${t.id}`;
+        const val = state.answers[key] || '';
+        const chk = state.checked[key] || null;
+        const showSol = !!state.solutions[key];
+
+        let cardBorder = 'border-slate-200 dark:border-slate-800';
+        if (chk) cardBorder = chk.isCorrect ? 'border-emerald-400 dark:border-emerald-600' : 'border-rose-400 dark:border-rose-600';
+
+        const inputHtml = t.type === 'mcq'
+          ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${t.options.map(opt => {
+                const active = val === opt;
+                return `<label class="cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium flex items-center gap-2 transition
+                  ${active ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+                  <input type="radio" name="task-${t.id}" value="${escapeHtml(opt)}" ${active ? 'checked' : ''}
+                    onchange="onAnswer(${t.id}, this.value)" class="text-indigo-600" />
+                  <span>${escapeHtml(opt)}</span>
+                </label>`;
+              }).join('')}
+            </div>`
+          : `<input type="text" value="${escapeHtml(val)}" placeholder="${t.placeholder || ''}"
+              oninput="onAnswer(${t.id}, this.value)"
+              onkeydown="if(event.key==='Enter') checkOneTask(${t.id})"
+              class="w-full sm:max-w-md rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />`;
+
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} shadow-sm p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">${t.id}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${levelBadgeClass(t.level)}">${t.level}</span>
+              </div>
+              ${chk
+                ? (chk.isCorrect
+                    ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">✓ Правильно</span>'
+                    : '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">✕ Неправильно</span>')
+                : '<span class="text-xs text-slate-400">Не перевірено</span>'}
+            </div>
+
+            <div class="text-base font-medium text-slate-900 dark:text-white">
+              <span class="math-inline" data-tex="${escapeHtml(t.promptTex)}"></span>
+            </div>
+
+            ${inputHtml}
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="checkOneTask(${t.id})"
+                class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+                Перевірити
+              </button>
+              <button type="button" onclick="toggleSolution(${t.id})"
+                class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+                ${showSol ? 'Сховати розв’язання' : 'Покрокове розв’язання'}
+              </button>
+            </div>
+
+            ${showSol ? `
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm space-y-1">
+                <div><strong>Відповідь:</strong> ${t.answerDisplay || t.answer}</div>
+                <div class="text-slate-600 dark:text-slate-300"><strong>Розв’язання:</strong> ${t.steps}</div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      updateTrainerScores();
+      renderMath(container);
+    }
+
+    function onAnswer(taskId, value) {
+      state.answers[`${state.currentVariant}-${taskId}`] = value;
+      saveState();
+    }
+
+    function toggleSolution(taskId) {
+      const k = `${state.currentVariant}-${taskId}`;
+      state.solutions[k] = !state.solutions[k];
+      saveState();
+      renderTrainer();
+    }
+
+    function checkOneTask(taskId) {
+      const t = generateVariantTasks(state.currentVariant).find(x => x.id === taskId);
+      if (!t) return;
+      const k = `${state.currentVariant}-${taskId}`;
+      const ok = checkTaskAnswer(t, state.answers[k] || '');
+      state.checked[k] = { isCorrect: ok };
+      saveState();
+      renderTrainer();
+      updateOverallProgress();
+    }
+
+    function checkAllTasks() {
+      const tasks = generateVariantTasks(state.currentVariant);
+      let correct = 0;
+      tasks.forEach(t => {
+        const k = `${state.currentVariant}-${t.id}`;
+        const ok = checkTaskAnswer(t, state.answers[k] || '');
+        state.checked[k] = { isCorrect: ok };
+        if (ok) correct++;
+      });
+      saveState();
+      renderTrainer();
+      updateOverallProgress();
+      showToast(`Варіант ${state.currentVariant}: ${correct} / 10 правильних відповідей.`, correct >= 7 ? 'success' : 'info');
+    }
+
+    function updateTrainerScores() {
+      const v = state.currentVariant;
+      let checkedCount = 0, correctCount = 0;
+      for (let i = 1; i <= 10; i++) {
+        const c = state.checked[`${v}-${i}`];
+        if (c) { checkedCount++; if (c.isCorrect) correctCount++; }
+      }
+      document.getElementById('variant-score-badge').textContent = `Бали: ${correctCount} / 10`;
+      const grade = checkedCount > 0 ? Math.max(1, Math.round((correctCount / 10) * 12)) : '—';
+      document.getElementById('variant-grade-badge').textContent = `Оцінка: ${grade} / 12`;
+      document.getElementById('variant-progress-label').textContent = `Перевірено: ${checkedCount} / 10`;
+      document.getElementById('variant-progress-bar').style.width = `${checkedCount * 10}%`;
+    }
+
+    /* ==========================================================================
+       6. GRAPH SIMULATOR (RETINA CANVAS)
+       ========================================================================== */
+    function onSimChange() {
+      let a = parseFloat(document.getElementById('slider-a').value);
+      const warn = document.getElementById('sim-warning');
+      if (Math.abs(a - 1) < 0.08) {
+        warn.classList.remove('hidden');
+        warn.textContent = 'Основа логарифма не може дорівнювати 1 (a ≠ 1). Автоматично показано найближче допустиме значення.';
+      } else {
+        warn.classList.add('hidden');
+      }
+      document.getElementById('val-a').textContent = a.toFixed(1);
+      document.getElementById('val-m').textContent = parseFloat(document.getElementById('slider-m').value).toString();
+      document.getElementById('val-n').textContent = parseFloat(document.getElementById('slider-n').value).toString();
+      document.getElementById('val-k').textContent = parseFloat(document.getElementById('slider-k').value).toFixed(1);
+      drawGraph();
+    }
+
+    function applyPreset(a, m, n, k) {
+      document.getElementById('slider-a').value = Math.min(5, Math.max(0.2, a)).toFixed(1);
+      document.getElementById('slider-a').dataset.exactA = a;
+      document.getElementById('slider-m').value = m;
+      document.getElementById('slider-n').value = n;
+      document.getElementById('slider-k').value = k;
+      onSimChange();
+    }
+
+    function drawGraph() {
+      const canvas = document.getElementById('graph-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      let a = parseFloat(document.getElementById('slider-a').value);
+      if (Math.abs(a - 1) < 0.08) a = a >= 1 ? 1.1 : 0.9;
+      const m = parseFloat(document.getElementById('slider-m').value);
+      const n = parseFloat(document.getElementById('slider-n').value);
+      const k = parseFloat(document.getElementById('slider-k').value);
+
+      const showAsym = document.getElementById('toggle-asym').checked;
+      const showBase = document.getElementById('toggle-base').checked;
+      const showInv = document.getElementById('toggle-inv').checked;
+      const showPts = document.getElementById('toggle-pts').checked;
+
+      // Update analytical panel
+      const mStr = m === 0 ? 'x' : (m > 0 ? `(x - ${m})` : `(x + ${Math.abs(m)})`);
+      const nStr = n === 0 ? '' : (n > 0 ? ` + ${n}` : ` - ${Math.abs(n)}`);
+      const kStr = k === 1 ? '' : (k === -1 ? '-' : `${k}·`);
+      document.getElementById('sim-formula-pill').textContent = `y = ${kStr}log_${a.toFixed(1)}${mStr}${nStr}`;
+      document.getElementById('stat-domain').textContent = `(${m}; +∞)`;
+      document.getElementById('stat-asym').textContent = `x = ${m}`;
+      if (k === 0) {
+        document.getElementById('stat-mono').textContent = 'Стала (вироджена)';
+        document.getElementById('stat-zero').textContent = n === 0 ? 'Усі x > m' : 'Немає';
+      } else {
+        const inc = (a > 1 && k > 0) || (a < 1 && k < 0);
+        document.getElementById('stat-mono').textContent = inc ? 'Зростає ↗' : 'Спадає ↘';
+        const x0 = m + Math.pow(a, -n / k);
+        document.getElementById('stat-zero').textContent = `x₀ ≈ ${x0.toFixed(2)}`;
+      }
+
+      // Coordinate system
+      const xMin = -6, xMax = 10, yMin = -6, yMax = 6;
+      const toX = x => ((x - xMin) / (xMax - xMin)) * W;
+      const toY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+
+      ctx.fillStyle = isDark ? '#020617' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let x = Math.ceil(xMin); x <= xMax; x++) {
+        ctx.beginPath(); ctx.moveTo(toX(x), 0); ctx.lineTo(toX(x), H); ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin); y <= yMax; y++) {
+        ctx.beginPath(); ctx.moveTo(0, toY(y)); ctx.lineTo(W, toY(y)); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H); ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.font = '11px Inter, sans-serif';
+      for (let x = Math.ceil(xMin); x <= xMax; x++) {
+        if (x === 0) continue;
+        ctx.fillText(x, toX(x) + 3, toY(0) + 13);
+      }
+
+      // Vertical asymptote x = m
+      if (showAsym) {
+        ctx.save();
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(toX(m), 0); ctx.lineTo(toX(m), H); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Reference base function y = log_a(x)
+      if (showBase) {
+        ctx.save();
+        ctx.strokeStyle = isDark ? '#64748b' : '#94a3b8';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= W; px += 2) {
+          const x = xMin + (px / W) * (xMax - xMin);
+          if (x <= 0.01) continue;
+          const y = Math.log(x) / Math.log(a);
+          if (!started) { ctx.moveTo(px, toY(y)); started = true; } else ctx.lineTo(px, toY(y));
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Inverse y = a^x and y = x
+      if (showInv) {
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(xMin));
+        ctx.lineTo(toX(xMax), toY(xMax));
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= W; px += 2) {
+          const x = xMin + (px / W) * (xMax - xMin);
+          const y = Math.pow(a, x);
+          if (px === 0) ctx.moveTo(px, toY(y)); else ctx.lineTo(px, toY(y));
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Main function y = k * log_a(x - m) + n
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      let first = true;
+      for (let px = 0; px <= W; px += 1.5) {
+        const x = xMin + (px / W) * (xMax - xMin);
+        if (x <= m + 0.005) continue;
+        const y = k * (Math.log(x - m) / Math.log(a)) + n;
+        if (y < yMin - 4 || y > yMax + 4) { first = true; continue; }
+        if (first) { ctx.moveTo(px, toY(y)); first = false; } else ctx.lineTo(px, toY(y));
+      }
+      ctx.stroke();
+
+      // Key points
+      if (showPts) {
+        const pts = [
+          { x: m + 1, y: n, label: `(${m + 1}; ${n})` },
+          { x: m + a, y: k + n, label: `(${(m + a).toFixed(1)}; ${(k + n).toFixed(1)})` }
+        ];
+        pts.forEach(pt => {
+          const cx = toX(pt.x), cy = toY(pt.y);
+          ctx.fillStyle = '#4f46e5';
+          ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText(pt.label, cx + 8, cy - 6);
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'sim') drawGraph();
+    });
+
+    /* ==========================================================================
+       7. DRAG AND DROP (3 EXERCISES)
+       ========================================================================== */
+    const DND = {
+      ex1: {
+        items: [
+          { id: 'f1', tex: '\\log_a b + \\log_a c' },
+          { id: 'f2', tex: '\\log_a b - \\log_a c' },
+          { id: 'f3', tex: 'p \\cdot \\log_a b' },
+          { id: 'f4', tex: 'b' },
+          { id: 'f5', tex: '\\frac{\\log_c b}{\\log_c a}' },
+          { id: 'f6', tex: '\\frac{1}{k} \\log_a b' },
+        ],
+        slots: [
+          { id: 's1', tex: '\\log_a(bc)', ans: 'f1' },
+          { id: 's2', tex: '\\log_a\\left(\\frac{b}{c}\\right)', ans: 'f2' },
+          { id: 's3', tex: '\\log_a b^p', ans: 'f3' },
+          { id: 's4', tex: 'a^{\\log_a b}', ans: 'f4' },
+          { id: 's5', tex: '\\log_a b \\text{ (перехід до } c)', ans: 'f5' },
+          { id: 's6', tex: '\\log_{a^k} b', ans: 'f6' },
+        ]
+      },
+      ex2: {
+        items: [
+          { id: 'm1', tex: '\\log_2 x', bucket: 'inc' },
+          { id: 'm2', tex: '\\log_{0.5} x', bucket: 'dec' },
+          { id: 'm3', tex: '\\log_{\\pi} x', bucket: 'inc' },
+          { id: 'm4', tex: '\\log_{1/3} x', bucket: 'dec' },
+          { id: 'm5', tex: '\\lg x', bucket: 'inc' },
+          { id: 'm6', tex: '\\log_{0.7} x', bucket: 'dec' },
+          { id: 'm7', tex: '\\ln x', bucket: 'inc' },
+          { id: 'm8', tex: '\\log_{3/4} x', bucket: 'dec' },
+        ]
+      },
+      ex3: {
+        items: [
+          { id: 'a1', text: 'Знайти ОДЗ: 2x − 4 > 0 ⇒ x > 2' },
+          { id: 'a2', text: 'Подати −2 як логарифм: log₀.₅(0.5⁻²) = log₀.₅ 4' },
+          { id: 'a3', text: 'Змінити знак (оскільки 0 < 0.5 < 1): 2x − 4 < 4' },
+          { id: 'a4', text: 'Розв’язати лінійну нерівність: 2x < 8 ⇒ x < 4' },
+          { id: 'a5', text: 'Записати перетин з ОДЗ: x ∈ (2; 4)' },
+        ],
+        order: ['a1', 'a2', 'a3', 'a4', 'a5']
+      }
+    };
+
+    function renderDndAll() {
+      renderDndSlotEx(1, 'ex1');
+      renderDndBuckets();
+      renderDndOrderEx();
+      updateDndScore();
+      renderMath(document.getElementById('section-dnd'));
+    }
+
+    function makeChip(ex, id, tex, text) {
+      const sel = selectedChip && selectedChip.ex === ex && selectedChip.itemId === id ? 'selected-chip' : '';
+      return `
+        <div draggable="true" ondragstart="onDragStart(event,'${ex}','${id}')" ondragend="onDragEnd(event)"
+          onclick="event.stopPropagation(); selectChip('${ex}','${id}')"
+          class="drag-chip cursor-grab active:cursor-grabbing rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-medium shadow-xs ${sel}">
+          ${tex ? `<span class="math-inline" data-tex="${tex}"></span>` : escapeHtml(text)}
+        </div>`;
+    }
+
+    function renderDndSlotEx(num, key) {
+      const data = DND[key], st = state.dnd[key];
+      const used = new Set(Object.values(st.placements || {}));
+      document.getElementById(`dnd-bank-${num}`).innerHTML =
+        data.items.filter(i => !used.has(i.id)).map(i => makeChip(key, i.id, i.tex, i.text)).join('')
+        || '<span class="text-xs text-slate-400">Усі картки розміщено</span>';
+
+      document.getElementById(`dnd-slots-${num}`).innerHTML = data.slots.map(s => {
+        const pid = st.placements?.[s.id];
+        const pit = data.items.find(i => i.id === pid);
+        let cls = 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40';
+        if (st.checked) cls = pid === s.ans ? 'border-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30' : 'border-rose-400 bg-rose-50/60 dark:bg-rose-950/30';
+        return `
+          <div onclick="placeSelected('${key}','${s.id}')" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSlot(event,'${key}','${s.id}')"
+            class="rounded-xl border-2 border-dashed ${cls} p-3 flex items-center justify-between gap-3 transition">
+            <span class="math-inline font-medium text-sm" data-tex="${s.tex}"></span>
+            <div class="min-w-[120px] flex justify-end">${pit ? makeChip(key, pit.id, pit.tex) : '<span class="text-xs text-slate-400 italic">Слот</span>'}</div>
+          </div>`;
+      }).join('');
+
+      const fb = document.getElementById(`dnd-feedback-${num}`);
+      if (st.checked) { fb.classList.remove('hidden'); fb.textContent = `Результат: ${st.checked.score} / ${data.slots.length}`; }
+      else fb.classList.add('hidden');
+    }
+
+    function renderDndBuckets() {
+      const st = state.dnd.ex2;
+      const used = new Set([...st.buckets.inc, ...st.buckets.dec]);
+      document.getElementById('dnd-bank-2').innerHTML =
+        DND.ex2.items.filter(i => !used.has(i.id)).map(i => makeChip('ex2', i.id, i.tex)).join('')
+        || '<span class="text-xs text-slate-400">Усі функції розподілено</span>';
+
+      ['inc', 'dec'].forEach(b => {
+        const container = document.querySelector(`#bucket-${b} .bucket-items`);
+        container.innerHTML = st.buckets[b].map(id => {
+          const it = DND.ex2.items.find(x => x.id === id);
+          if (!it) return '';
+          let border = 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800';
+          if (st.checked) border = it.bucket === b ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/50' : 'border-rose-400 bg-rose-50 dark:bg-rose-950/50';
+          return `<div draggable="true" ondragstart="onDragStart(event,'ex2','${it.id}')" ondragend="onDragEnd(event)" onclick="event.stopPropagation(); selectChip('ex2','${it.id}')"
+            class="drag-chip cursor-grab rounded-xl border ${border} px-3 py-1.5 text-sm font-medium">
+            <span class="math-inline" data-tex="${it.tex}"></span>
+          </div>`;
+        }).join('');
+      });
+
+      const fb = document.getElementById('dnd-feedback-2');
+      if (st.checked) { fb.classList.remove('hidden'); fb.textContent = `Результат: ${st.checked.score} / 8`; }
+      else fb.classList.add('hidden');
+    }
+
+    function renderDndOrderEx() {
+      const st = state.dnd.ex3;
+      const used = new Set(Object.values(st.placements || {}));
+      document.getElementById('dnd-bank-3').innerHTML =
+        DND.ex3.items.filter(i => !used.has(i.id)).map(i => makeChip('ex3', i.id, null, i.text)).join('')
+        || '<span class="text-xs text-slate-400">Усі кроки розставлено</span>';
+
+      document.getElementById('dnd-slots-3').innerHTML = DND.ex3.order.map((ansId, idx) => {
+        const slotId = `step${idx + 1}`;
+        const pid = st.placements?.[slotId];
+        const pit = DND.ex3.items.find(i => i.id === pid);
+        let cls = 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40';
+        if (st.checked) cls = pid === ansId ? 'border-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30' : 'border-rose-400 bg-rose-50/60 dark:bg-rose-950/30';
+        return `
+          <div onclick="placeSelected('ex3','${slotId}')" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSlot(event,'ex3','${slotId}')"
+            class="rounded-xl border-2 border-dashed ${cls} p-3 flex items-center gap-3 transition">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="flex-1">${pit ? makeChip('ex3', pit.id, null, pit.text) : '<span class="text-xs text-slate-400 italic">Перетягніть крок сюди</span>'}</div>
+          </div>`;
+      }).join('');
+
+      const fb = document.getElementById('dnd-feedback-3');
+      if (st.checked) { fb.classList.remove('hidden'); fb.textContent = `Результат: ${st.checked.score} / 5`; }
+      else fb.classList.add('hidden');
+    }
+
+    function selectChip(ex, itemId) {
+      selectedChip = (selectedChip && selectedChip.ex === ex && selectedChip.itemId === itemId) ? null : { ex, itemId };
+      renderDndAll();
+    }
+    function onDragStart(e, ex, itemId) { selectedChip = { ex, itemId }; e.currentTarget.classList.add('dragging'); }
+    function onDragEnd(e) { e.currentTarget.classList.remove('dragging'); document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over')); }
+    function onDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function onDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+
+    function onDropSlot(e, ex, slotId) {
+      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+      placeSelected(ex, slotId);
+    }
+    function placeSelected(ex, slotId) {
+      if (!selectedChip || selectedChip.ex !== ex) return;
+      const st = state.dnd[ex];
+      for (const k of Object.keys(st.placements)) if (st.placements[k] === selectedChip.itemId) delete st.placements[k];
+      st.placements[slotId] = selectedChip.itemId;
+      st.checked = null;
+      selectedChip = null;
+      saveState(); renderDndAll();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ['inc', 'dec'].forEach(b => {
+        const el = document.getElementById(`bucket-${b}`);
+        el.addEventListener('dragover', onDragOver);
+        el.addEventListener('dragleave', onDragLeave);
+        el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('drag-over'); dropInBucket(b); });
+        el.addEventListener('click', () => dropInBucket(b));
+      });
+    });
+
+    function dropInBucket(b) {
+      if (!selectedChip || selectedChip.ex !== 'ex2') return;
+      const bk = state.dnd.ex2.buckets;
+      bk.inc = bk.inc.filter(x => x !== selectedChip.itemId);
+      bk.dec = bk.dec.filter(x => x !== selectedChip.itemId);
+      bk[b].push(selectedChip.itemId);
+      state.dnd.ex2.checked = null;
+      selectedChip = null;
+      saveState(); renderDndAll();
+    }
+
+    function checkDnd(num) {
+      if (num === 1) {
+        let s = 0; DND.ex1.slots.forEach(x => { if (state.dnd.ex1.placements[x.id] === x.ans) s++; });
+        state.dnd.ex1.checked = { score: s };
+      } else if (num === 2) {
+        let s = 0; DND.ex2.items.forEach(x => { if (state.dnd.ex2.buckets[x.bucket].includes(x.id)) s++; });
+        state.dnd.ex2.checked = { score: s };
+      } else {
+        let s = 0; DND.ex3.order.forEach((id, i) => { if (state.dnd.ex3.placements[`step${i + 1}`] === id) s++; });
+        state.dnd.ex3.checked = { score: s };
+      }
+      saveState(); renderDndAll(); updateOverallProgress();
+    }
+
+    function revealDnd(num) {
+      if (num === 1) {
+        const p = {}; DND.ex1.slots.forEach(x => p[x.id] = x.ans);
+        state.dnd.ex1.placements = p; state.dnd.ex1.checked = { score: 6 };
+      } else if (num === 2) {
+        const bk = { inc: [], dec: [] }; DND.ex2.items.forEach(x => bk[x.bucket].push(x.id));
+        state.dnd.ex2.buckets = bk; state.dnd.ex2.checked = { score: 8 };
+      } else {
+        const p = {}; DND.ex3.order.forEach((id, i) => p[`step${i + 1}`] = id);
+        state.dnd.ex3.placements = p; state.dnd.ex3.checked = { score: 5 };
+      }
+      saveState(); renderDndAll(); updateOverallProgress();
+    }
+
+    function resetDnd(num) {
+      if (num === 1) state.dnd.ex1 = { placements: {}, checked: null };
+      else if (num === 2) state.dnd.ex2 = { buckets: { inc: [], dec: [] }, checked: null };
+      else state.dnd.ex3 = { placements: {}, checked: null };
+      selectedChip = null;
+      saveState(); renderDndAll(); updateOverallProgress();
+    }
+
+    function updateDndScore() {
+      const total = (state.dnd.ex1.checked?.score || 0) + (state.dnd.ex2.checked?.score || 0) + (state.dnd.ex3.checked?.score || 0);
+      document.getElementById('dnd-total-score').textContent = `Загальний бал DnD: ${total} / 19`;
+    }
+
+    /* ==========================================================================
+       8. CHEAT SHEET, TABS, PROGRESS, MODAL & HELPERS
+       ========================================================================== */
+    function renderCheat() {
+      const props = [
+        ['Основна логарифмічна тотожність', 'a^{\\log_a b} = b'],
+        ['Логарифм добутку', '\\log_a(bc) = \\log_a b + \\log_a c'],
+        ['Логарифм частки', '\\log_a(b/c) = \\log_a b - \\log_a c'],
+        ['Логарифм степеня', '\\log_a b^p = p\\log_a b'],
+        ['Степінь в основі', '\\log_{a^k} b = \\frac{1}{k}\\log_a b'],
+        ['Перехід до нової основи', '\\log_a b = \\frac{\\log_c b}{\\log_c a}'],
+      ];
+      const eqs = [
+        ['ОДЗ логарифма', 'b > 0,\\quad a > 0,\\quad a \\neq 1'],
+        ['Монотонність при a > 1', '\\log_a x_1 > \\log_a x_2 \\Leftrightarrow x_1 > x_2'],
+        ['Монотонність при 0 < a < 1', '\\log_a x_1 > \\log_a x_2 \\Leftrightarrow x_1 < x_2'],
+        ['Найпростіше рівняння', '\\log_a f(x) = c \\Leftrightarrow f(x) = a^c'],
+        ['Потенціювання', '\\log_a f(x) = \\log_a g(x) \\Rightarrow f(x)=g(x)>0'],
+      ];
+      document.getElementById('cheat-props-body').innerHTML = props.map(([l, t]) =>
+        `<tr><td class="px-4 py-3 font-medium">${l}</td><td class="px-4 py-3"><span class="math-inline" data-tex="${t}"></span></td></tr>`).join('');
+      document.getElementById('cheat-eq-body').innerHTML = eqs.map(([l, t]) =>
+        `<tr><td class="px-4 py-3 font-medium">${l}</td><td class="px-4 py-3"><span class="math-inline" data-tex="${t}"></span></td></tr>`).join('');
+      renderMath(document.getElementById('section-cheat'));
+    }
+
+    function renderMath(root) {
+      if (!root) return;
+      root.querySelectorAll('.math-inline').forEach(el => {
+        const tex = el.getAttribute('data-tex') || '';
+        if (window.katex) {
+          try { window.katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+        } else { el.textContent = tex; }
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['trainer', 'sim', 'dnd', 'cheat'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+      if (tab === 'sim') setTimeout(drawGraph, 30);
+      if (tab === 'dnd') renderDndAll();
+      if (tab === 'cheat') renderCheat();
+    }
+
+    function updateOverallProgress() {
+      const v = state.currentVariant;
+      let tScore = 0;
+      for (let i = 1; i <= 10; i++) if (state.checked[`${v}-${i}`]?.isCorrect) tScore++;
+      const dScore = (state.dnd.ex1.checked?.score || 0) + (state.dnd.ex2.checked?.score || 0) + (state.dnd.ex3.checked?.score || 0);
+      const pct = Math.round(((tScore + dScore) / 29) * 100);
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      document.getElementById('overall-progress-text').textContent = `${pct}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg text-white ${type === 'success' ? 'bg-emerald-600' : 'bg-slate-900'}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); document.getElementById('reset-modal').classList.add('flex'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); document.getElementById('reset-modal').classList.remove('flex'); }
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      closeResetModal();
+      applyTheme();
+      initVariantSelect();
+      renderTrainer();
+      renderDndAll();
+      updateOverallProgress();
+      switchTab('trainer');
+      showToast('Увесь прогрес скинуто.', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      initVariantSelect();
+      renderTrainer();
+      renderDndAll();
+      renderCheat();
+      updateOverallProgress();
+      switchTab(state.activeTab || 'trainer');
+
+      const waitKatex = setInterval(() => {
+        if (window.katex) { clearInterval(waitKatex); renderMath(document.body); }
+      }, 100);
+      setTimeout(() => clearInterval(waitKatex), 4000);
+    });
+  </script>
+</body>
+</html>
