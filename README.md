@@ -5,7 +5,7 @@
 - [первісна](https://maduch2026.github.io/mat/11_pervisna.html) 
 - [логарифмічна функція](https://maduch2026.github.io/mat/11_logar.html)
 - [логарифми рівняння нерівності](https://maduch2026.github.io/mat/11_logarN.html)
-- 
+- [трикутники тренажер](https://maduch2026.github.io/mat/11_trukytn.html)
 - [варрарпа](url)
 # Інформатика
 [Оптимізаційні](https://maduch2026.github.io/mat/)
