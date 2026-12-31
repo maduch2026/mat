@@ -6,6 +6,9 @@
 - [логарифмічна функція](https://maduch2026.github.io/mat/11_logar.html)
 - [логарифми рівняння нерівності](https://maduch2026.github.io/mat/11_logarN.html)
 - [трикутники тренажер](https://maduch2026.github.io/mat/11_trukytn.html)
+- [чотирикутники тренажер](https://maduch2026.github.io/mat/11_choturukyt.html)
 - [варрарпа](url)
+- [варрарпа](url)
+- 
 # Інформатика
 [Оптимізаційні](https://maduch2026.github.io/mat/)
