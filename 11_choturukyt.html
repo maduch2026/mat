@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Чотирикутники — Підготовка до НМТ (11 клас, О. С. Істер)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter та JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 52%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+
+    /* Форматування математичних формул */
+    .math {
+      font-family: 'Cambria Math', 'Georgia', 'Times New Roman', serif;
+      font-size: 1.07em;
+      letter-spacing: 0.01em;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 0.16em;
+      line-height: 1.05;
+      font-size: 0.88em;
+    }
+    .frac > .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.2em 0.1em;
+    }
+    .frac > .den {
+      padding: 0.1em 0.2em 0;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+    }
+    .sqrt::before {
+      content: '√';
+      font-size: 1.08em;
+      line-height: 1;
+      margin-right: 1px;
+    }
+    .sqrt > span {
+      border-top: 1.5px solid currentColor;
+      padding: 0 0.16em;
+      line-height: 1.15;
+    }
+    .math sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+    .math sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+
+    /* Навігація */
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4338ca, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(67, 56, 202, 0.3);
+    }
+
+    /* Drag & Drop */
+    .dnd-card {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .dnd-card:hover {
+      border-color: #6366f1;
+    }
+    .dnd-card.selected {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+      transform: translateY(-2px);
+    }
+    .dnd-slot {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .dnd-slot.drag-over {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+    }
+
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-14">
+
+  <!-- Тост-повідомлення (замість alert) -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-5 py-3 shadow-xl text-sm font-medium transition-all"></div>
+
+  <!-- Верхня панель -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 to-blue-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- Іконка чотирикутника -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <polygon points="6 5 18 5 21 19 3 19 6 5"></polygon>
+            <line x1="6" y1="5" x2="21" y2="19" stroke-dasharray="3 2"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+            Чотирикутники <span class="text-indigo-700">• НМТ 11 клас</span>
+          </h1>
+          <p class="text-xs text-slate-500">Елементи, радіуси (r, R), площі • Програма О. С. Істера</p>
+        </div>
+      </div>
+
+      <!-- Статистика у шапці -->
+      <div class="flex items-center gap-3 sm:gap-4 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2 text-xs sm:text-sm font-medium">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-slate-600">Бали:</span>
+          <strong id="hdr-score" class="font-mono text-slate-900">0/0</strong>
+        </div>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-1.5">
+          <span>🔥</span>
+          <span class="text-slate-600">Серія:</span>
+          <strong id="hdr-streak" class="font-mono text-amber-600">0</strong>
+        </div>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+          <span class="text-slate-600">D&amp;D:</span>
+          <strong id="hdr-dnd" class="font-mono text-slate-900">0%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Навігаційні вкладки -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 overflow-x-auto">
+      <nav class="flex gap-2 min-w-max">
+        <button onclick="switchTab('trainer')" id="tab-trainer" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>🧮</span> 1. Тренажер задач (НМТ)
+        </button>
+        <button onclick="switchTab('sim')" id="tab-sim" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>📐</span> 2. Симулятор чотирикутників
+        </button>
+        <button onclick="switchTab('dnd')" id="tab-dnd" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>🧩</span> 3. Вправа Drag &amp; Drop
+        </button>
+        <button onclick="switchTab('cheat')" id="tab-cheat" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <span>📘</span> 4. Шпаргалка формул
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6">
+
+    <!-- ==================== ВКЛАДКА 1: ТРЕНАЖЕР ЗАДАЧ ==================== -->
+    <section id="section-trainer" class="fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Тренажер знаходження невідомих елементів та площ</h2>
+          <p class="text-sm text-slate-600">Базовий банк (15 задач НМТ) + програмний генератор ще 25 унікальних варіантів.</p>
+        </div>
+
+        <!-- Кнопки генератора та скидання -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="generate25Variants()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs sm:text-sm font-bold shadow-md hover:opacity-95 active:scale-[0.98] transition flex items-center gap-2">
+            <span>⚡</span> Згенерувати 25 інших варіантів
+          </button>
+          <button onclick="resetTrainerProgress()" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            Скинути прогрес
+          </button>
+        </div>
+      </div>
+
+      <!-- Фільтри за типом фігури та джерелом -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setTrainerCat('all')" data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-700 text-white shadow-sm">Усі</button>
+          <button onclick="setTrainerCat('para')" data-cat="para" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100">Паралелограм і прямокутник</button>
+          <button onclick="setTrainerCat('rhombus')" data-cat="rhombus" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100">Ромб і квадрат</button>
+          <button onclick="setTrainerCat('trap')" data-cat="trap" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100">Трапеція</button>
+          <button onclick="setTrainerCat('radii')" data-cat="radii" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100">Радіуси кіл (r, R)</button>
+        </div>
+        <div id="bank-mode-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+          Базовий банк: 15 задач
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Динамічне SVG-креслення -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-col items-center justify-center">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span id="t-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Паралелограм</span>
+            <span id="t-num" class="text-xs font-mono font-semibold text-slate-400">1 / 15</span>
+          </div>
+          <div id="t-svg" class="w-full aspect-[4/3] max-w-[340px] flex items-center justify-center">
+            <!-- SVG генерується JS -->
+          </div>
+          <p class="text-xs text-slate-400 mt-2 text-center">Креслення схематичне. Шуканий елемент позначено знаком <strong class="text-rose-500">?</strong> або <strong class="text-rose-500">x</strong>.</p>
+        </div>
+
+        <!-- Умова та відповідь -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-3">
+              <span id="t-topic" class="font-semibold text-indigo-600">Площа паралелограма</span>
+              <div class="flex items-center gap-2">
+                <span id="t-accuracy-mini" class="font-mono text-slate-500">Точність: 0%</span>
+                <span id="t-format-tag" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">Тест НМТ (А–Д)</span>
+              </div>
+            </div>
+
+            <div id="t-prompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-5">
+              <!-- Умова -->
+            </div>
+
+            <!-- Варіанти відповіді НМТ (А–Д) -->
+            <div id="t-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+              <!-- Генерується JS -->
+            </div>
+
+            <!-- Поле числової відповіді -->
+            <div id="t-input-wrap" class="hidden mb-5 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <label for="t-input" class="block text-sm font-semibold text-slate-700 mb-2">Ваша відповідь:</label>
+              <div class="flex items-center gap-2">
+                <input type="number" step="any" id="t-input" placeholder="Введіть число..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-600 font-mono text-base font-bold bg-white">
+                <span id="t-unit" class="text-sm font-bold text-indigo-700 whitespace-nowrap"></span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">💡 Для десяткових дробів використовуйте крапку або кому.</p>
+            </div>
+
+            <!-- Фідбек -->
+            <div id="t-feedback" class="hidden rounded-2xl p-4 mb-4 text-sm font-semibold"></div>
+
+            <!-- Покрокове розв'язання -->
+            <div id="t-solution" class="hidden rounded-2xl bg-amber-50/80 border border-amber-200 p-4 mb-4 text-sm text-slate-800 leading-relaxed">
+              <h4 class="font-bold text-amber-900 mb-2">📝 Покрокове розв'язання:</h4>
+              <div id="t-steps" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="checkTrainer()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-600 text-white text-sm font-semibold shadow-md hover:opacity-95 active:scale-[0.98] transition">
+                Перевірити
+              </button>
+              <button onclick="toggleSolution()" id="btn-sol" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                Показати покроковий розв'язок
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="prevTrainer()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">←</button>
+              <button onclick="nextTrainer()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow transition flex items-center gap-1.5">
+                <span>Наступна</span> <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 2: СИМУЛЯТОР ЧОТИРИКУТНИКІВ ==================== -->
+    <section id="section-sim" class="hidden fade-in">
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-slate-900">Інтерактивний симулятор чотирикутників</h2>
+        <p class="text-sm text-slate-600">Обирайте фігуру, рухайте повзунки та вмикайте відображення діагоналей, висоти, середньої лінії й кіл.</p>
+      </div>
+
+      <!-- Вибір типу фігури -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button onclick="setSimShape('para')" id="sim-btn-para" class="sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-700 text-white shadow-sm">Паралелограм</button>
+        <button onclick="setSimShape('rhombus')" id="sim-btn-rhombus" class="sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Ромб</button>
+        <button onclick="setSimShape('rect')" id="sim-btn-rect" class="sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Прямокутник</button>
+        <button onclick="setSimShape('square')" id="sim-btn-square" class="sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Квадрат</button>
+        <button onclick="setSimShape('trap')" id="sim-btn-trap" class="sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Рівнобічна трапеція</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SVG Сцена -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span id="sim-shape-title" class="font-bold text-slate-800 text-sm">Паралелограм ABCD</span>
+            <span id="sim-circle-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600"></span>
+          </div>
+
+          <div id="sim-svg-wrap" class="w-full h-[350px] sm:h-[400px] bg-slate-50/80 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden p-2">
+            <!-- SVG оновлюється JS -->
+          </div>
+
+          <!-- Чекбокси елементів -->
+          <div class="mt-4 flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm font-semibold text-blue-800 cursor-pointer select-none">
+              <input type="checkbox" id="chk-diag" checked onchange="updateSim()" class="w-4 h-4 accent-blue-600"> Діагоналі
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 text-xs sm:text-sm font-semibold text-teal-800 cursor-pointer select-none">
+              <input type="checkbox" id="chk-height" checked onchange="updateSim()" class="w-4 h-4 accent-teal-600"> Висота (h)
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-semibold text-rose-800 cursor-pointer select-none">
+              <input type="checkbox" id="chk-in" onchange="updateSim()" class="w-4 h-4 accent-rose-600"> Вписане коло (r)
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-semibold text-indigo-800 cursor-pointer select-none">
+              <input type="checkbox" id="chk-out" onchange="updateSim()" class="w-4 h-4 accent-indigo-600"> Описане коло (R)
+            </label>
+            <label id="lbl-midline" class="hidden inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-semibold text-amber-800 cursor-pointer select-none">
+              <input type="checkbox" id="chk-mid" checked onchange="updateSim()" class="w-4 h-4 accent-amber-600"> Середня лінія (m)
+            </label>
+          </div>
+        </div>
+
+        <!-- Повзунки та живі розрахунки -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">⚙️ Параметри фігури</h3>
+            <div class="space-y-4">
+              <div id="ctrl-a">
+                <div class="flex justify-between text-sm mb-1">
+                  <span id="lbl-a" class="font-medium text-slate-700">Основа <strong class="math">a</strong></span>
+                  <span class="font-mono font-bold text-indigo-700"><span id="val-a">10</span> см</span>
+                </div>
+                <input type="range" id="sim-a" min="4" max="16" step="1" value="10" oninput="updateSim()" class="w-full">
+              </div>
+
+              <div id="ctrl-b">
+                <div class="flex justify-between text-sm mb-1">
+                  <span id="lbl-b" class="font-medium text-slate-700">Сторона <strong class="math">b</strong></span>
+                  <span class="font-mono font-bold text-indigo-700"><span id="val-b">6</span> см</span>
+                </div>
+                <input type="range" id="sim-b" min="3" max="14" step="1" value="6" oninput="updateSim()" class="w-full">
+              </div>
+
+              <div id="ctrl-ang">
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium text-slate-700">Гострий кут <strong class="math">α</strong></span>
+                  <span class="font-mono font-bold text-indigo-700"><span id="val-ang">60</span>°</span>
+                </div>
+                <input type="range" id="sim-ang" min="25" max="85" step="5" value="60" oninput="updateSim()" class="w-full">
+              </div>
+
+              <div id="ctrl-h" class="hidden">
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium text-slate-700">Висота <strong class="math">h</strong></span>
+                  <span class="font-mono font-bold text-indigo-700"><span id="val-h">4</span> см</span>
+                </div>
+                <input type="range" id="sim-h" min="3" max="12" step="1" value="4" oninput="updateSim()" class="w-full">
+              </div>
+            </div>
+          </div>
+
+          <!-- Живі розрахунки -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">📊 Живі розрахунки</h3>
+            <div id="sim-metrics" class="grid grid-cols-2 gap-2.5 text-sm">
+              <!-- Оновлюється JS -->
+            </div>
+            <div id="sim-note" class="mt-3 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 3: DRAG & DROP ==================== -->
+    <section id="section-dnd" class="hidden fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Вправа Drag &amp; Drop (3 рівні)</h2>
+          <p class="text-sm text-slate-600">Перетягуйте картки мишею або на телефоні <strong>натисніть на картку → натисніть на потрібну зону</strong>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setDndLevel(1)" id="dnd-btn-1" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-700 text-white shadow-sm">1. Формули площ і радіусів</button>
+          <button onclick="setDndLevel(2)" id="dnd-btn-2" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">2. Властивості та критерії</button>
+          <button onclick="setDndLevel(3)" id="dnd-btn-3" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">3. Бліц-НМТ</button>
+        </div>
+      </div>
+
+      <!-- Банк карток -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Картки для перетягування</h3>
+          <span class="text-xs text-slate-400">Можна повернути картку сюди кліком</span>
+        </div>
+        <div id="dnd-bank" class="flex flex-wrap gap-2.5 min-h-[58px] p-2.5 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+          <!-- Генерується JS -->
+        </div>
+      </div>
+
+      <!-- Слоти -->
+      <div id="dnd-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5">
+        <!-- Генерується JS -->
+      </div>
+
+      <!-- Панель результату -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div id="dnd-status" class="text-sm font-semibold text-slate-700">Заповніть усі слоти та натисніть «Перевірити».</div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="resetDndLevel()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Скинути</button>
+          <button onclick="checkDndLevel()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-600 text-white text-sm font-semibold shadow hover:opacity-95 transition">Перевірити</button>
+          <button onclick="nextDndLevel()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow transition">Наступний рівень →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 4: ШПАРГАЛКА ФОРМУЛ ==================== -->
+    <section id="section-cheat" class="hidden fade-in">
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-slate-900">Шпаргалка формул до НМТ (О. С. Істер)</h2>
+        <p class="text-sm text-slate-600">Компактний довідник за темою «Чотирикутники»: площі, властивості, радіуси вписаних та описаних кіл.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 1. Формули площ -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-indigo-600">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">1. Формули площ чотирикутників</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Паралелограм:</span><strong class="math text-indigo-700">S = ah<sub>a</sub> = ab·sin α</strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Прямокутник:</span><strong class="math text-indigo-700">S = ab</strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Квадрат:</span><strong class="math text-indigo-700">S = a² = d² / 2</strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Ромб:</span><strong class="math text-indigo-700">S = ½d<sub>1</sub>d<sub>2</sub> = a²sin α = ah</strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Трапеція:</span><strong class="math text-indigo-700">S = <span class="frac"><span class="num">a + b</span><span class="den">2</span></span>·h = m·h</strong></li>
+            <li class="flex justify-between"><span>Довільний чотирикутник:</span><strong class="math text-indigo-700">S = ½d<sub>1</sub>d<sub>2</sub>·sin φ</strong></li>
+          </ul>
+        </div>
+
+        <!-- 2. Вписані та описані чотирикутники -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-emerald-500">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">2. Критерії вписаного й описаного кола</h3>
+          <ul class="space-y-3 text-sm text-slate-700">
+            <li class="bg-emerald-50/70 rounded-xl p-3">
+              <strong class="text-emerald-800 block mb-0.5">Описаний (коло всередині, є r):</strong>
+              Суми протилежних сторін рівні: <strong class="math text-emerald-700">a + c = b + d</strong>. Площа: <strong class="math">S = p·r</strong>.
+            </li>
+            <li class="bg-indigo-50/70 rounded-xl p-3">
+              <strong class="text-indigo-800 block mb-0.5">Вписаний (коло зовні, є R):</strong>
+              Суми протилежних кутів рівні 180°: <strong class="math text-indigo-700">α + γ = β + δ = 180°</strong>.
+            </li>
+            <li class="text-xs text-slate-500">💡 Серед паралелограмів: коло можна <strong>вписати</strong> лише в <strong>ромб</strong> (і квадрат), а <strong>описати</strong> — лише навколо <strong>прямокутника</strong> (і квадрата).</li>
+          </ul>
+        </div>
+
+        <!-- 3. Радіуси кіл r і R -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-rose-500">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">3. Радіуси вписаного (r) та описаного (R) кіл</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Квадрат (сторона a, діаг. d):</span><strong class="math text-rose-700">r = a/2, R = d/2 = <span class="frac"><span class="num">a<span class="sqrt"><span>2</span></span></span><span class="den">2</span></span></strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Прямокутник (сторони a, b):</span><strong class="math text-rose-700">R = d/2 = <span class="frac"><span class="num"><span class="sqrt"><span>a²+b²</span></span></span><span class="den">2</span></span></strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Ромб (висота h):</span><strong class="math text-rose-700">r = h / 2 = S / (2a)</strong></li>
+            <li class="flex justify-between"><span>Трапеція (описана):</span><strong class="math text-rose-700">r = h / 2</strong></li>
+          </ul>
+        </div>
+
+        <!-- 4. Рівнобічна трапеція -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 border-t-4 border-t-amber-500">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">4. Рівнобічна трапеція (основи a &gt; b)</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Середня лінія:</span><strong class="math text-amber-700">m = (a + b) / 2</strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Відрізки на більшій основі:</span><strong class="math text-amber-700">(a − b)/2 і (a + b)/2</strong></li>
+            <li class="flex justify-between border-b border-slate-100 pb-2"><span>Якщо вписане коло (c — бічна):</span><strong class="math text-amber-700">2c = a + b, h = <span class="sqrt"><span>ab</span></span></strong></li>
+            <li class="flex justify-between"><span>Якщо діагоналі ⊥ (d₁ ⊥ d₂):</span><strong class="math text-amber-700">h = (a + b)/2 = m</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============== УТИЛІТИ ==============
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed top-4 right-4 z-50 max-w-sm rounded-2xl px-5 py-3 shadow-xl text-sm font-medium ${isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      ['trainer', 'sim', 'dnd', 'cheat'].forEach(id => {
+        document.getElementById(`section-${id}`).classList.add('hidden');
+        document.getElementById(`tab-${id}`).classList.remove('active');
+      });
+      document.getElementById(`section-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      if (tab === 'sim') updateSim();
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // ============== SVG-КРЕСЛЕННЯ ДЛЯ ЗАДАЧ ==============
+    function drawQuadSVG(kind, lbl = {}) {
+      if (kind === 'para') {
+        return `<svg viewBox="0 0 320 220" class="w-full h-full">
+          <polygon points="80,55 280,55 230,175 30,175" fill="#eef2ff" stroke="#3730a3" stroke-width="2.5" stroke-linejoin="round"/>
+          ${lbl.h ? `<line x1="80" y1="55" x2="80" y2="175" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="5,4"/>
+                     <polyline points="80,160 95,160 95,175" fill="none" stroke="#0d9488" stroke-width="1.8"/>
+                     <text x="88" y="120" font-size="13" font-weight="700" fill="#0f766e">${lbl.h}</text>` : ''}
+          ${lbl.ang ? `<path d="M 58,175 A 28,28 0 0 0 42,149" fill="none" stroke="#d97706" stroke-width="2"/>
+                       <text x="64" y="166" font-size="12" font-weight="700" fill="#b45309">${lbl.ang}</text>` : ''}
+          <text x="130" y="196" font-size="14" font-weight="700" fill="#1e1b4b" text-anchor="middle">${lbl.a || 'a'}</text>
+          <text x="45" y="110" font-size="14" font-weight="700" fill="#1e1b4b" text-anchor="end">${lbl.b || 'b'}</text>
+          ${lbl.extra ? `<text x="160" y="34" font-size="13" font-weight="700" fill="#e11d48" text-anchor="middle">${lbl.extra}</text>` : ''}
+        </svg>`;
+      }
+      if (kind === 'rect') {
+        return `<svg viewBox="0 0 320 220" class="w-full h-full">
+          <rect x="55" y="55" width="210" height="120" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+          <line x1="55" y1="175" x2="265" y2="55" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="160" y="196" font-size="14" font-weight="700" fill="#1e3a8a" text-anchor="middle">${lbl.a || 'a'}</text>
+          <text x="42" y="120" font-size="14" font-weight="700" fill="#1e3a8a" text-anchor="end">${lbl.b || 'b'}</text>
+          <text x="160" y="106" font-size="13" font-weight="700" fill="#be123c" text-anchor="middle">${lbl.d || 'd'}</text>
+          ${lbl.extra ? `<text x="160" y="36" font-size="13" font-weight="700" fill="#e11d48" text-anchor="middle">${lbl.extra}</text>` : ''}
+        </svg>`;
+      }
+      if (kind === 'rhombus') {
+        return `<svg viewBox="0 0 320 220" class="w-full h-full">
+          <polygon points="160,35 270,115 160,195 50,115" fill="#ecfdf5" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="160" y1="35" x2="160" y2="195" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4"/>
+          <line x1="50" y1="115" x2="270" y2="115" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="98" y="68" font-size="14" font-weight="700" fill="#065f46" text-anchor="end">${lbl.a || 'a'}</text>
+          <text x="168" y="80" font-size="12" font-weight="700" fill="#0f766e">${lbl.d1 || 'd₁'}</text>
+          <text x="215" y="108" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">${lbl.d2 || 'd₂'}</text>
+          ${lbl.extra ? `<text x="160" y="214" font-size="12" font-weight="700" fill="#e11d48" text-anchor="middle">${lbl.extra}</text>` : ''}
+        </svg>`;
+      }
+      if (kind === 'square') {
+        return `<svg viewBox="0 0 320 220" class="w-full h-full">
+          <rect x="90" y="45" width="140" height="140" fill="#fef3c7" fill-opacity="0.55" stroke="#b45309" stroke-width="2.5"/>
+          ${lbl.incircle ? `<circle cx="160" cy="115" r="70" fill="none" stroke="#e11d48" stroke-width="2"/>` : ''}
+          ${lbl.outcircle ? `<circle cx="160" cy="115" r="99" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5,4"/>` : ''}
+          <line x1="90" y1="185" x2="230" y2="45" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4"/>
+          <text x="160" y="205" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">${lbl.a || 'a'}</text>
+          ${lbl.extra ? `<text x="160" y="26" font-size="13" font-weight="700" fill="#e11d48" text-anchor="middle">${lbl.extra}</text>` : ''}
+        </svg>`;
+      }
+      // Трапеція
+      return `<svg viewBox="0 0 320 220" class="w-full h-full">
+        <polygon points="95,55 225,55 275,175 45,175" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+        ${lbl.h ? `<line x1="95" y1="55" x2="95" y2="175" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="5,4"/>
+                   <polyline points="95,160 110,160 110,175" fill="none" stroke="#0d9488" stroke-width="1.8"/>
+                   <text x="103" y="122" font-size="13" font-weight="700" fill="#0f766e">${lbl.h}</text>` : ''}
+        ${lbl.incircle ? `<circle cx="160" cy="115" r="60" fill="none" stroke="#e11d48" stroke-width="2"/>` : ''}
+        <text x="160" y="46" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">${lbl.b || 'b'}</text>
+        <text x="160" y="196" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">${lbl.a || 'a'}</text>
+        ${lbl.c ? `<text x="62" y="114" font-size="13" font-weight="700" fill="#92400e" text-anchor="end">${lbl.c}</text>` : ''}
+        ${lbl.extra ? `<text x="160" y="214" font-size="12" font-weight="700" fill="#e11d48" text-anchor="middle">${lbl.extra}</text>` : ''}
+      </svg>`;
+    }
+
+    // ============== БАЗОВІ 15 ЗАДАЧ ==============
+    const baseTasks = [
+      {
+        cat: 'para', badge: 'Паралелограм', topic: 'Площа через основу і висоту', type: 'input',
+        prompt: 'Сторона паралелограма дорівнює 12 см, а висота, проведена до неї, — 7 см. Знайдіть площу паралелограма.',
+        svg: drawQuadSVG('para', { a: '12', h: '7', extra: 'S = ?' }),
+        answer: 84, unit: 'см²',
+        steps: ['S = a · h<sub>a</sub> = 12 · 7 = <strong>84 см²</strong>.']
+      },
+      {
+        cat: 'para', badge: 'Паралелограм', topic: 'Площа через кут', type: 'mcq',
+        prompt: 'Сусідні сторони паралелограма дорівнюють 6 см і 10 см, а гострий кут між ними — 30°. Знайдіть площу.',
+        svg: drawQuadSVG('para', { a: '10', b: '6', ang: '30°', extra: 'S = ?' }),
+        options: ['15 см²', '30 см²', '30√3 см²', '60 см²', '45 см²'], correct: 1,
+        steps: ['S = a · b · sin 30° = 10 · 6 · 0,5 = <strong>30 см²</strong>.']
+      },
+      {
+        cat: 'para', badge: 'Прямокутник', topic: 'Діагональ прямокутника', type: 'input',
+        prompt: 'Сторони прямокутника дорівнюють 9 см і 12 см. Знайдіть діагональ прямокутника.',
+        svg: drawQuadSVG('rect', { a: '12', b: '9', d: 'd = ?' }),
+        answer: 15, unit: 'см',
+        steps: ['За теоремою Піфагора: d² = 9² + 12² = 81 + 144 = 225.', 'd = √225 = <strong>15 см</strong>.']
+      },
+      {
+        cat: 'para', badge: 'Прямокутник', topic: 'Площа прямокутника', type: 'input',
+        prompt: 'Периметр прямокутника дорівнює 34 см, а одна зі сторін — 5 см. Знайдіть площу прямокутника.',
+        svg: drawQuadSVG('rect', { a: '?', b: '5', extra: 'P = 34, S = ?' }),
+        answer: 60, unit: 'см²',
+        steps: ['a + b = P / 2 = 34 / 2 = 17 см ⇒ a = 17 − 5 = 12 см.', 'S = a · b = 12 · 5 = <strong>60 см²</strong>.']
+      },
+      {
+        cat: 'rhombus', badge: 'Ромб', topic: 'Площа ромба через діагоналі', type: 'input',
+        prompt: 'Діагоналі ромба дорівнюють 10 см і 24 см. Знайдіть площу ромба.',
+        svg: drawQuadSVG('rhombus', { d1: '10', d2: '24', extra: 'S = ?' }),
+        answer: 120, unit: 'см²',
+        steps: ['S = (d<sub>1</sub> · d<sub>2</sub>) / 2 = (10 · 24) / 2 = <strong>120 см²</strong>.']
+      },
+      {
+        cat: 'rhombus', badge: 'Ромб', topic: 'Сторона ромба через діагоналі', type: 'input',
+        prompt: 'Діагоналі ромба дорівнюють 12 см і 16 см. Знайдіть сторону ромба.',
+        svg: drawQuadSVG('rhombus', { a: 'x = ?', d1: '12', d2: '16' }),
+        answer: 10, unit: 'см',
+        steps: ['Половини діагоналей: 6 см і 8 см (утворюють прямокутний трикутник).', 'a = √(6² + 8²) = √100 = <strong>10 см</strong>.']
+      },
+      {
+        cat: 'rhombus', badge: 'Квадрат', topic: 'Площа через діагональ', type: 'mcq',
+        prompt: 'Діагональ квадрата дорівнює 8 см. Знайдіть площу квадрата.',
+        svg: drawQuadSVG('square', { a: 'a', extra: 'd = 8, S = ?' }),
+        options: ['16 см²', '32 см²', '64 см²', '16√2 см²', '24 см²'], correct: 1,
+        steps: ['S = d² / 2 = 8² / 2 = 64 / 2 = <strong>32 см²</strong>.']
+      },
+      {
+        cat: 'trap', badge: 'Трапеція', topic: 'Площа трапеції', type: 'input',
+        prompt: 'Основи трапеції дорівнюють 7 см і 13 см, а висота — 6 см. Знайдіть площу трапеції.',
+        svg: drawQuadSVG('trap', { a: '13', b: '7', h: '6', extra: 'S = ?' }),
+        answer: 60, unit: 'см²',
+        steps: ['S = (a + b) / 2 · h = (13 + 7) / 2 · 6 = 10 · 6 = <strong>60 см²</strong>.']
+      },
+      {
+        cat: 'trap', badge: 'Трапеція', topic: 'Середня лінія', type: 'input',
+        prompt: 'Площа трапеції 72 см², а її висота 8 см. Знайдіть середню лінію трапеції.',
+        svg: drawQuadSVG('trap', { a: 'a', b: 'b', h: '8', extra: 'S = 72, m = ?' }),
+        answer: 9, unit: 'см',
+        steps: ['S = m · h ⇒ m = S / h = 72 / 8 = <strong>9 см</strong>.']
+      },
+      {
+        cat: 'trap', badge: 'Рівнобічна трапеція', topic: 'Висота рівнобічної трапеції', type: 'input',
+        prompt: 'Основи рівнобічної трапеції 6 см і 14 см, бічна сторона 5 см. Знайдіть висоту трапеції.',
+        svg: drawQuadSVG('trap', { a: '14', b: '6', c: '5', h: 'h = ?' }),
+        answer: 3, unit: 'см',
+        steps: ['Проєкція бічної сторони: (14 − 6) / 2 = 4 см.', 'h = √(5² − 4²) = √9 = <strong>3 см</strong>.']
+      },
+      {
+        cat: 'radii', badge: 'Квадрат + кола', topic: 'Радіус вписаного кола', type: 'input',
+        prompt: 'Площа квадрата дорівнює 64 см². Знайдіть радіус r вписаного в нього кола.',
+        svg: drawQuadSVG('square', { a: '?', incircle: true, extra: 'S = 64, r = ?' }),
+        answer: 4, unit: 'см',
+        steps: ['Сторона квадрата: a = √64 = 8 см.', 'r = a / 2 = 8 / 2 = <strong>4 см</strong>.']
+      },
+      {
+        cat: 'radii', badge: 'Прямокутник + коло', topic: 'Радіус описаного кола', type: 'input',
+        prompt: 'Сторони прямокутника 6 см і 8 см. Знайдіть радіус R описаного навколо нього кола.',
+        svg: drawQuadSVG('rect', { a: '8', b: '6', d: 'd = 2R', extra: 'R = ?' }),
+        answer: 5, unit: 'см',
+        steps: ['Діагональ d = √(6² + 8²) = 10 см.', 'R = d / 2 = 10 / 2 = <strong>5 см</strong>.']
+      },
+      {
+        cat: 'radii', badge: 'Ромб + коло', topic: 'Радіус вписаного кола в ромб', type: 'input',
+        prompt: 'Висота ромба дорівнює 10 см. Знайдіть радіус r вписаного в ромб кола.',
+        svg: drawQuadSVG('rhombus', { a: 'a', d1: 'd₁', d2: 'd₂', extra: 'h = 10, r = ?' }),
+        answer: 5, unit: 'см',
+        steps: ['У ромбі діаметр вписаного кола дорівнює висоті: 2r = h ⇒ r = h / 2 = 10 / 2 = <strong>5 см</strong>.']
+      },
+      {
+        cat: 'radii', badge: 'Описана трапеція', topic: 'Властивість описаного чотирикутника', type: 'input',
+        prompt: 'У трапецію вписано коло. Основи трапеції 4 см і 12 см. Знайдіть бічну сторону рівнобічної трапеції.',
+        svg: drawQuadSVG('trap', { a: '12', b: '4', c: 'c = ?', incircle: true }),
+        answer: 8, unit: 'см',
+        steps: ['За критерієм описаного чотирикутника: a + b = c + c = 2c.', '2c = 12 + 4 = 16 ⇒ c = <strong>8 см</strong>.']
+      },
+      {
+        cat: 'radii', badge: 'Вписаний чотирикутник', topic: 'Сума протилежних кутів', type: 'mcq',
+        prompt: 'Чотирикутник ABCD вписано в коло. Кут A дорівнює 75°. Знайдіть кут C.',
+        svg: drawQuadSVG('trap', { a: 'A=75°', b: 'C=?', extra: 'α + γ = 180°' }),
+        options: ['75°', '95°', '105°', '115°', '125°'], correct: 2,
+        steps: ['У вписаному чотирикутнику сума протилежних кутів дорівнює 180°.', '∠C = 180° − 75° = <strong>105°</strong>.']
+      }
+    ];
+
+    // ============== ГЕНЕРАТОР 25 ІНШИХ УНІКАЛЬНИХ ВАРІАНТІВ ==============
+    function build25GeneratedTasks() {
+      const list = [];
+      for (let i = 1; i <= 25; i++) {
+        const mod = i % 5;
+        if (mod === 1) {
+          // Паралелограм: площа або кут
+          const a = randInt(5, 16), h = randInt(3, 12);
+          const S = a * h;
+          list.push({
+            cat: 'para', badge: `Варіант #${i} • Паралелограм`, topic: 'Площа паралелограма', type: 'input',
+            prompt: `[Варіант #${i}] Сторона паралелограма дорівнює ${a} см, а висота до неї — ${h} см. Знайдіть площу.`,
+            svg: drawQuadSVG('para', { a: `${a}`, h: `${h}`, extra: 'S = ?' }),
+            answer: S, unit: 'см²',
+            steps: [`S = a · h<sub>a</sub> = ${a} · ${h} = <strong>${S} см²</strong>.`]
+          });
+        } else if (mod === 2) {
+          // Прямокутник: Піфагор (радіус R)
+          const triples = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17]];
+          const [b, a, d] = triples[i % triples.length];
+          const k = (i > 12) ? 2 : 1;
+          const A = a * k, B = b * k, D = d * k, R = D / 2;
+          list.push({
+            cat: 'radii', badge: `Варіант #${i} • Прямокутник`, topic: 'Радіус описаного кола', type: 'input',
+            prompt: `[Варіант #${i}] Сторони прямокутника дорівнюють ${B} см і ${A} см. Знайдіть радіус R описаного кола.`,
+            svg: drawQuadSVG('rect', { a: `${A}`, b: `${B}`, d: '2R', extra: 'R = ?' }),
+            answer: R, unit: 'см',
+            steps: [`Діагональ: d = √(${B}² + ${A}²) = ${D} см.`, `R = d / 2 = ${D} / 2 = <strong>${R} см</strong>.`]
+          });
+        } else if (mod === 3) {
+          // Ромб: площа за діагоналями
+          const d1 = randInt(3, 12) * 2;
+          const d2 = randInt(4, 14) * 2;
+          const S = (d1 * d2) / 2;
+          list.push({
+            cat: 'rhombus', badge: `Варіант #${i} • Ромб`, topic: 'Площа ромба', type: 'mcq',
+            prompt: `[Варіант #${i}] Діагоналі ромба дорівнюють ${d1} см і ${d2} см. Знайдіть площу ромба.`,
+            svg: drawQuadSVG('rhombus', { d1: `${d1}`, d2: `${d2}`, extra: 'S = ?' }),
+            options: [`${S - d1} см²`, `${S} см²`, `${S * 2} см²`, `${S + d2} см²`, `${Math.round(S / 2)} см²`],
+            correct: 1,
+            steps: [`S = (d<sub>1</sub> · d<sub>2</sub>) / 2 = (${d1} · ${d2}) / 2 = <strong>${S} см²</strong>.`]
+          });
+        } else if (mod === 4) {
+          // Трапеція: площа
+          const b = randInt(4, 10);
+          const a = b + randInt(2, 6) * 2;
+          const h = randInt(3, 10);
+          const S = ((a + b) / 2) * h;
+          list.push({
+            cat: 'trap', badge: `Варіант #${i} • Трапеція`, topic: 'Площа трапеції', type: 'input',
+            prompt: `[Варіант #${i}] Основи трапеції дорівнюють ${b} см і ${a} см, висота — ${h} см. Знайдіть площу.`,
+            svg: drawQuadSVG('trap', { a: `${a}`, b: `${b}`, h: `${h}`, extra: 'S = ?' }),
+            answer: S, unit: 'см²',
+            steps: [`S = (${a} + ${b}) / 2 · ${h} = ${(a + b) / 2} · ${h} = <strong>${S} см²</strong>.`]
+          });
+        } else {
+          // Квадрат: вписане коло r
+          const r = randInt(2, 12);
+          const a = r * 2;
+          const S = a * a;
+          list.push({
+            cat: 'radii', badge: `Варіант #${i} • Квадрат`, topic: 'Вписане коло', type: 'input',
+            prompt: `[Варіант #${i}] Площа квадрата дорівнює ${S} см². Знайдіть радіус r вписаного в нього кола.`,
+            svg: drawQuadSVG('square', { a: '?', incircle: true, extra: `S = ${S}, r = ?` }),
+            answer: r, unit: 'см',
+            steps: [`a = √${S} = ${a} см.`, `r = a / 2 = ${a} / 2 = <strong>${r} см</strong>.`]
+          });
+        }
+      }
+      return list;
+    }
+
+    // ============== ЛОГІКА ТРЕНАЖЕРА ==============
+    let activeBank = [...baseTasks];
+    let filteredTasks = [...activeBank];
+    let isGeneratedMode = false;
+    let currentCat = 'all';
+    let tIndex = 0;
+    let selectedOpt = null;
+    let tAnswered = false;
+    let scoreOk = 0;
+    let scoreAll = 0;
+    let streak = 0;
+
+    function generate25Variants() {
+      activeBank = build25GeneratedTasks();
+      isGeneratedMode = true;
+      document.getElementById('bank-mode-pill').textContent = 'Згенеровано: 25 нових варіантів';
+      document.getElementById('bank-mode-pill').className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+      setTrainerCat(currentCat);
+      showToast('⚡ Згенеровано 25 абсолютно нових варіантів задач!');
+    }
+
+    function resetTrainerProgress() {
+      scoreOk = 0; scoreAll = 0; streak = 0;
+      document.getElementById('hdr-score').textContent = '0/0';
+      document.getElementById('hdr-streak').textContent = '0';
+      document.getElementById('t-accuracy-mini').textContent = 'Точність: 0%';
+      tIndex = 0;
+      renderTrainer();
+      showToast('Прогрес тренажера скинуто.');
+    }
+
+    function setTrainerCat(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.className = btn.dataset.cat === cat
+          ? 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-700 text-white shadow-sm'
+          : 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100';
+      });
+      filteredTasks = cat === 'all' ? [...activeBank] : activeBank.filter(t => t.cat === cat);
+      if (filteredTasks.length === 0) filteredTasks = [...activeBank];
+      tIndex = 0;
+      renderTrainer();
+    }
+
+    function renderTrainer() {
+      const task = filteredTasks[tIndex];
+      selectedOpt = null;
+      tAnswered = false;
+
+      document.getElementById('t-badge').textContent = task.badge;
+      document.getElementById('t-num').textContent = `${tIndex + 1} / ${filteredTasks.length}`;
+      document.getElementById('t-topic').textContent = task.topic;
+      document.getElementById('t-format-tag').textContent = task.type === 'mcq' ? 'Тест НМТ (А–Д)' : 'Коротка відповідь';
+      document.getElementById('t-prompt').textContent = task.prompt;
+      document.getElementById('t-svg').innerHTML = task.svg;
+      document.getElementById('t-feedback').classList.add('hidden');
+      document.getElementById('t-solution').classList.add('hidden');
+      document.getElementById('btn-sol').textContent = "Показати покроковий розв'язок";
+      document.getElementById('t-steps').innerHTML = task.steps.map(s => `<p>• ${s}</p>`).join('');
+
+      const optWrap = document.getElementById('t-options');
+      const inpWrap = document.getElementById('t-input-wrap');
+
+      if (task.type === 'mcq') {
+        optWrap.classList.remove('hidden');
+        inpWrap.classList.add('hidden');
+        const letters = ['А', 'Б', 'В', 'Г', 'Д'];
+        optWrap.innerHTML = task.options.map((opt, i) => `
+          <button type="button" onclick="pickOpt(${i})" id="topt-${i}" class="topt-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 text-left transition">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${letters[i]}</span>
+            <span class="font-semibold text-slate-800 text-sm sm:text-base">${opt}</span>
+          </button>
+        `).join('');
+      } else {
+        optWrap.classList.add('hidden');
+        inpWrap.classList.remove('hidden');
+        document.getElementById('t-input').value = '';
+        document.getElementById('t-unit').textContent = task.unit || '';
+      }
+    }
+
+    function pickOpt(i) {
+      if (tAnswered) return;
+      selectedOpt = i;
+      document.querySelectorAll('.topt-btn').forEach((btn, idx) => {
+        btn.className = idx === i
+          ? 'topt-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-left shadow-sm transition'
+          : 'topt-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 text-left transition';
+      });
+    }
+
+    function checkTrainer() {
+      const task = filteredTasks[tIndex];
+      const fb = document.getElementById('t-feedback');
+      let ok = false;
+
+      if (task.type === 'mcq') {
+        if (selectedOpt === null) { showToast('Оберіть варіант відповіді (А–Д)!', true); return; }
+        ok = selectedOpt === task.correct;
+        document.querySelectorAll('.topt-btn').forEach((btn, idx) => {
+          if (idx === task.correct) btn.className = 'topt-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left';
+          else if (idx === selectedOpt && !ok) btn.className = 'topt-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left';
+        });
+      } else {
+        const val = parseFloat(document.getElementById('t-input').value.replace(',', '.'));
+        if (isNaN(val)) { showToast('Введіть числове значення!', true); return; }
+        ok = Math.abs(val - task.answer) < 0.05;
+      }
+
+      if (!tAnswered) {
+        scoreAll++;
+        if (ok) { scoreOk++; streak++; } else { streak = 0; }
+        tAnswered = true;
+        document.getElementById('hdr-score').textContent = `${scoreOk}/${scoreAll}`;
+        document.getElementById('hdr-streak').textContent = streak;
+        document.getElementById('t-accuracy-mini').textContent = `Точність: ${Math.round((scoreOk / scoreAll) * 100)}%`;
+      }
+
+      fb.classList.remove('hidden');
+      if (ok) {
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.innerHTML = '✅ Правильно! Відмінна робота!';
+      } else {
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.innerHTML = task.type === 'input'
+          ? `❌ Неправильно. Правильна відповідь: <strong>${task.answer} ${task.unit}</strong>.`
+          : '❌ Неправильно. Перегляньте правильний варіант і покроковий розв\'язок.';
+      }
+    }
+
+    function toggleSolution() {
+      const sol = document.getElementById('t-solution');
+      const btn = document.getElementById('btn-sol');
+      sol.classList.toggle('hidden');
+      btn.textContent = sol.classList.contains('hidden') ? "Показати покроковий розв'язок" : "Сховати розв'язок";
+    }
+
+    function nextTrainer() { tIndex = (tIndex + 1) % filteredTasks.length; renderTrainer(); }
+    function prevTrainer() { tIndex = (tIndex - 1 + filteredTasks.length) % filteredTasks.length; renderTrainer(); }
+
+    // ============== СИМУЛЯТОР ЧОТИРИКУТНИКІВ ==============
+    let simShape = 'para';
+
+    function setSimShape(shape) {
+      simShape = shape;
+      document.querySelectorAll('.sim-tab').forEach(btn => {
+        btn.className = 'sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      document.getElementById(`sim-btn-${shape}`).className = 'sim-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-700 text-white shadow-sm';
+
+      const titles = {
+        para: 'Паралелограм ABCD', rhombus: 'Ромб ABCD',
+        rect: 'Прямокутник ABCD', square: 'Квадрат ABCD', trap: 'Рівнобічна трапеція ABCD'
+      };
+      document.getElementById('sim-shape-title').textContent = titles[shape];
+      document.getElementById('ctrl-b').classList.toggle('hidden', shape === 'rhombus' || shape === 'square');
+      document.getElementById('ctrl-ang').classList.toggle('hidden', shape === 'rect' || shape === 'square' || shape === 'trap');
+      document.getElementById('ctrl-h').classList.toggle('hidden', shape !== 'trap');
+      document.getElementById('lbl-midline').classList.toggle('hidden', shape !== 'trap');
+      document.getElementById('lbl-a').innerHTML = shape === 'trap' ? 'Нижня основа <strong class="math">a</strong>' : 'Основа <strong class="math">a</strong>';
+      document.getElementById('lbl-b').innerHTML = shape === 'trap' ? 'Верхня основа <strong class="math">b</strong>' : 'Сторона <strong class="math">b</strong>';
+      updateSim();
+    }
+
+    function updateSim() {
+      const a = parseFloat(document.getElementById('sim-a').value);
+      let b = parseFloat(document.getElementById('sim-b').value);
+      const ang = parseFloat(document.getElementById('sim-ang').value);
+      const hIn = parseFloat(document.getElementById('sim-h').value);
+      const rad = (ang * Math.PI) / 180;
+
+      if (simShape === 'trap' && b >= a) b = Math.max(2, a - 2);
+      document.getElementById('val-a').textContent = a;
+      document.getElementById('val-b').textContent = b;
+      document.getElementById('val-ang').textContent = ang;
+      document.getElementById('val-h').textContent = hIn;
+
+      const showD = document.getElementById('chk-diag').checked;
+      const showH = document.getElementById('chk-height').checked;
+      const showIn = document.getElementById('chk-in').checked;
+      const showOut = document.getElementById('chk-out').checked;
+      const showMid = document.getElementById('chk-mid').checked;
+
+      const wrap = document.getElementById('sim-svg-wrap');
+      const metrics = document.getElementById('sim-metrics');
+      const note = document.getElementById('sim-note');
+      const status = document.getElementById('sim-circle-status');
+
+      let P = 0, S = 0, h = 0, d1 = 0, d2 = 0, rTxt = '—', RTxt = '—', noteTxt = '';
+      let pts = [], inCircle = null, outCircle = null, midLine = null;
+
+      if (simShape === 'para') {
+        h = b * Math.sin(rad);
+        const dx = b * Math.cos(rad);
+        P = 2 * (a + b); S = a * h;
+        d1 = Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(rad));
+        d2 = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(rad));
+        pts = [[0, 0], [a, 0], [a + dx, h], [dx, h]];
+        status.textContent = 'Не вписаний, не описаний';
+        noteTxt = 'У загальний паралелограм не можна вписати коло (a ≠ b) і не можна описати коло (α ≠ 90°).';
+      } else if (simShape === 'rhombus') {
+        h = a * Math.sin(rad);
+        const dx = a * Math.cos(rad);
+        P = 4 * a; S = a * h;
+        d1 = 2 * a * Math.cos(rad / 2);
+        d2 = 2 * a * Math.sin(rad / 2);
+        const r = h / 2;
+        rTxt = `${r.toFixed(2)} см`;
+        pts = [[0, 0], [a, 0], [a + dx, h], [dx, h]];
+        inCircle = { cx: (a + dx) / 2, cy: h / 2, r };
+        status.textContent = 'Є вписане коло (r = h/2)';
+        noteTxt = 'У кожний ромб можна вписати коло з радіусом r = h/2. Описати коло неможливо (якщо це не квадрат).';
+      } else if (simShape === 'rect') {
+        h = b; P = 2 * (a + b); S = a * b;
+        d1 = d2 = Math.sqrt(a * a + b * b);
+        const R = d1 / 2;
+        RTxt = `${R.toFixed(2)} см`;
+        pts = [[0, 0], [a, 0], [a, b], [0, b]];
+        outCircle = { cx: a / 2, cy: b / 2, r: R };
+        status.textContent = 'Є описане коло (R = d/2)';
+        noteTxt = 'Навколо кожного прямокутника можна описати коло (R = d/2). Вписати коло можна лише коли a = b (квадрат).';
+      } else if (simShape === 'square') {
+        h = a; P = 4 * a; S = a * a;
+        d1 = d2 = a * Math.sqrt(2);
+        const r = a / 2, R = d1 / 2;
+        rTxt = `${r.toFixed(2)} см`;
+        RTxt = `${R.toFixed(2)} см`;
+        pts = [[0, 0], [a, 0], [a, a], [0, a]];
+        inCircle = { cx: a / 2, cy: a / 2, r };
+        outCircle = { cx: a / 2, cy: a / 2, r: R };
+        status.textContent = 'Є обидва кола (r і R)';
+        noteTxt = 'Квадрат — правильний чотирикутник: r = a/2, R = a√2/2 = d/2.';
+      } else {
+        // Рівнобічна трапеція
+        h = hIn;
+        const dx = (a - b) / 2;
+        const cSide = Math.sqrt(dx * dx + h * h);
+        P = a + b + 2 * cSide;
+        S = ((a + b) / 2) * h;
+        const m = (a + b) / 2;
+        d1 = d2 = Math.sqrt(h * h + m * m);
+        pts = [[0, 0], [a, 0], [a - dx, h], [dx, h]];
+        midLine = [[dx / 2, h / 2], [a - dx / 2, h / 2]];
+        // Описане коло існує завжди для рівнобічної трапеції
+        const oy = (h * h + b * b - a * a) / (4 * h) + h / 2;
+        const R = Math.sqrt((a / 2) ** 2 + oy ** 2);
+        RTxt = `${R.toFixed(2)} см`;
+        outCircle = { cx: a / 2, cy: oy, r: R };
+        if (Math.abs(2 * cSide - (a + b)) < 0.6) {
+          rTxt = `${(h / 2).toFixed(2)} см`;
+          inCircle = { cx: a / 2, cy: h / 2, r: h / 2 };
+          status.textContent = 'Описане + вписане коло';
+        } else {
+          status.textContent = 'Є описане коло (R)';
+        }
+        noteTxt = `Середня лінія m = ${m.toFixed(1)} см, бічна сторона c = ${cSide.toFixed(2)} см. Вписане коло існує лише коли 2c = a + b.`;
+      }
+
+      // Масштабування у viewBox 500x360
+      let minX = Math.min(...pts.map(p => p[0])), maxX = Math.max(...pts.map(p => p[0]));
+      let minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
+      if (showOut && outCircle) {
+        minX = Math.min(minX, outCircle.cx - outCircle.r); maxX = Math.max(maxX, outCircle.cx + outCircle.r);
+        minY = Math.min(minY, outCircle.cy - outCircle.r); maxY = Math.max(maxY, outCircle.cy + outCircle.r);
+      }
+      const pad = 38;
+      const scale = Math.min((500 - 2 * pad) / Math.max(1, maxX - minX), (360 - 2 * pad) / Math.max(1, maxY - minY));
+      const tx = x => pad + (x - minX) * scale + ((500 - 2 * pad) - (maxX - minX) * scale) / 2;
+      const ty = y => 360 - (pad + (y - minY) * scale + ((360 - 2 * pad) - (maxY - minY) * scale) / 2);
+
+      const sp = pts.map(([x, y]) => [tx(x), ty(y)]);
+      const polyStr = sp.map(p => p.join(',')).join(' ');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 500 360" class="w-full h-full">
+          ${showOut && outCircle ? `<circle cx="${tx(outCircle.cx)}" cy="${ty(outCircle.cy)}" r="${outCircle.r * scale}" fill="none" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="6,4"/>` : ''}
+          <polygon points="${polyStr}" fill="#eef2ff" fill-opacity="0.72" stroke="#312e81" stroke-width="2.6" stroke-linejoin="round"/>
+          ${showIn && inCircle ? `<circle cx="${tx(inCircle.cx)}" cy="${ty(inCircle.cy)}" r="${inCircle.r * scale}" fill="#ffe4e6" fill-opacity="0.45" stroke="#e11d48" stroke-width="2"/>` : ''}
+          ${showD ? `<line x1="${sp[0][0]}" y1="${sp[0][1]}" x2="${sp[2][0]}" y2="${sp[2][1]}" stroke="#2563eb" stroke-width="1.9" stroke-dasharray="5,4"/>
+                     <line x1="${sp[1][0]}" y1="${sp[1][1]}" x2="${sp[3][0]}" y2="${sp[3][1]}" stroke="#2563eb" stroke-width="1.9" stroke-dasharray="5,4"/>` : ''}
+          ${showH ? `<line x1="${sp[3][0]}" y1="${sp[3][1]}" x2="${sp[3][0]}" y2="${sp[0][1]}" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="4,3"/>` : ''}
+          ${showMid && midLine ? `<line x1="${tx(midLine[0][0])}" y1="${ty(midLine[0][1])}" x2="${tx(midLine[1][0])}" y2="${ty(midLine[1][1])}" stroke="#d97706" stroke-width="2.5"/>` : ''}
+          <text x="${sp[0][0] - 12}" y="${sp[0][1] + 14}" font-size="13" font-weight="800" fill="#1e1b4b">A</text>
+          <text x="${sp[1][0] + 6}" y="${sp[1][1] + 14}" font-size="13" font-weight="800" fill="#1e1b4b">B</text>
+          <text x="${sp[2][0] + 6}" y="${sp[2][1] - 6}" font-size="13" font-weight="800" fill="#1e1b4b">C</text>
+          <text x="${sp[3][0] - 12}" y="${sp[3][1] - 6}" font-size="13" font-weight="800" fill="#1e1b4b">D</text>
+        </svg>`;
+
+      metrics.innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-2.5"><span class="text-xs text-slate-500 block">Периметр P</span><strong class="font-mono text-slate-900">${P.toFixed(2)} см</strong></div>
+        <div class="bg-indigo-50 rounded-xl p-2.5"><span class="text-xs text-indigo-600 block">Площа S</span><strong class="font-mono text-indigo-900">${S.toFixed(2)} см²</strong></div>
+        <div class="bg-teal-50 rounded-xl p-2.5"><span class="text-xs text-teal-600 block">Висота h</span><strong class="font-mono text-teal-900">${h.toFixed(2)} см</strong></div>
+        <div class="bg-blue-50 rounded-xl p-2.5"><span class="text-xs text-blue-600 block">Діагоналі d₁, d₂</span><strong class="font-mono text-blue-900 text-xs">${d1.toFixed(1)} / ${d2.toFixed(1)}</strong></div>
+        <div class="bg-rose-50 rounded-xl p-2.5"><span class="text-xs text-rose-600 block">Радіус впис. r</span><strong class="font-mono text-rose-900">${rTxt}</strong></div>
+        <div class="bg-indigo-50/60 rounded-xl p-2.5"><span class="text-xs text-indigo-600 block">Радіус опис. R</span><strong class="font-mono text-indigo-900">${RTxt}</strong></div>
+      `;
+      note.textContent = noteTxt;
+    }
+
+    // ============== DRAG & DROP (3 РІВНІ) ==============
+    let dndLvl = 1;
+    let selectedCard = null;
+
+    const dndLevels = {
+      1: [
+        { id: 'q1-1', prompt: 'Паралелограм (площа)', answer: '<span class="math">S = ah = ab·sin α</span>' },
+        { id: 'q1-2', prompt: 'Ромб (через діагоналі)', answer: '<span class="math">S = ½d<sub>1</sub>d<sub>2</sub></span>' },
+        { id: 'q1-3', prompt: 'Трапеція (площа)', answer: '<span class="math">S = <span class="frac"><span class="num">a+b</span><span class="den">2</span></span>·h</span>' },
+        { id: 'q1-4', prompt: 'Квадрат (через діагональ)', answer: '<span class="math">S = d² / 2</span>' },
+        { id: 'q1-5', prompt: 'Радіус вписаного кола в ромб', answer: '<span class="math">r = h / 2</span>' },
+        { id: 'q1-6', prompt: 'Радіус описаного кола прямокутника', answer: '<span class="math">R = d / 2</span>' }
+      ],
+      2: [
+        { id: 'q2-1', prompt: 'Описаний чотирикутник', answer: '<span class="math">a + c = b + d</span>' },
+        { id: 'q2-2', prompt: 'Вписаний чотирикутник', answer: '<span class="math">α + γ = 180°</span>' },
+        { id: 'q2-3', prompt: 'Діагоналі ромба', answer: 'Взаємно перпендикулярні' },
+        { id: 'q2-4', prompt: 'Діагоналі прямокутника', answer: 'Рівні між собою' },
+        { id: 'q2-5', prompt: 'Описана рівнобічна трапеція', answer: '<span class="math">2c = a + b</span>' },
+        { id: 'q2-6', prompt: 'Довільний чотирикутник (площа)', answer: '<span class="math">S = ½d<sub>1</sub>d<sub>2</sub>·sin φ</span>' }
+      ],
+      3: [
+        { id: 'q3-1', prompt: 'Прямокутник 6 і 8 см → знайти R', answer: '5 см' },
+        { id: 'q3-2', prompt: 'Квадрат S = 36 см² → знайти r', answer: '3 см' },
+        { id: 'q3-3', prompt: 'Ромб d₁ = 6, d₂ = 8 → знайти S', answer: '24 см²' },
+        { id: 'q3-4', prompt: 'Трапеція a=10, b=6, h=5 → знайти S', answer: '40 см²' },
+        { id: 'q3-5', prompt: 'Вписаний чотирикутник, ∠A=65° → ∠C', answer: '115°' },
+        { id: 'q3-6', prompt: 'Описаний: 3 сторони 4, 7, 9 → 4-та', answer: '6 см' }
+      ]
+    };
+
+    function setDndLevel(lvl) {
+      dndLvl = lvl;
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`dnd-btn-${n}`).className = n === lvl
+          ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-700 text-white shadow-sm'
+          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      resetDndLevel();
+    }
+
+    function nextDndLevel() { setDndLevel((dndLvl % 3) + 1); }
+
+    function clearCardClasses(el) {
+      el.classList.remove('selected', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+    }
+
+    function resetDndLevel() {
+      selectedCard = null;
+      const items = dndLevels[dndLvl];
+      const bank = document.getElementById('dnd-bank');
+      const grid = document.getElementById('dnd-grid');
+      bank.innerHTML = '';
+      grid.innerHTML = '';
+
+      bank.onclick = () => {
+        if (selectedCard) {
+          const el = document.getElementById(selectedCard);
+          if (el) { clearCardClasses(el); bank.appendChild(el); selectedCard = null; }
+        }
+      };
+
+      const shuffled = [...items].sort(() => Math.random() - 0.5);
+      shuffled.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'dnd-card cursor-grab px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 shadow-sm text-sm font-semibold text-slate-800 flex items-center justify-center min-h-[42px]';
+        el.draggable = true;
+        el.id = `dcard-${item.id}`;
+        el.dataset.match = item.id;
+        el.innerHTML = item.answer;
+        el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', el.id); selectDndCard(el.id); });
+        el.addEventListener('click', e => { e.stopPropagation(); selectDndCard(el.id); });
+        bank.appendChild(el);
+      });
+
+      items.forEach(item => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex flex-col gap-2';
+        wrap.innerHTML = `
+          <div class="text-sm font-bold text-slate-800">${item.prompt}</div>
+          <div class="dnd-slot min-h-[52px] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-1.5 flex items-center justify-center" data-expected="${item.id}">
+            <span class="slot-ph text-xs text-slate-400">Перетягніть сюди</span>
+          </div>`;
+        const dz = wrap.querySelector('.dnd-slot');
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+        dz.addEventListener('drop', e => {
+          e.preventDefault(); dz.classList.remove('drag-over');
+          placeDndCard(e.dataTransfer.getData('text/plain'), dz, bank);
+        });
+        dz.addEventListener('click', () => { if (selectedCard) placeDndCard(selectedCard, dz, bank); });
+        grid.appendChild(wrap);
+      });
+
+      document.getElementById('dnd-status').textContent = 'Заповніть усі слоти та натисніть «Перевірити».';
+    }
+
+    function selectDndCard(id) {
+      document.querySelectorAll('.dnd-card').forEach(c => c.classList.remove('selected'));
+      if (selectedCard === id) { selectedCard = null; return; }
+      selectedCard = id;
+      const el = document.getElementById(id);
+      if (el) el.classList.add('selected');
+    }
+
+    function placeDndCard(cardId, dz, bank) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const existing = dz.querySelector('.dnd-card');
+      if (existing && existing !== card) { clearCardClasses(existing); bank.appendChild(existing); }
+      const ph = dz.querySelector('.slot-ph');
+      if (ph) ph.classList.add('hidden');
+      clearCardClasses(card);
+      dz.appendChild(card);
+      selectedCard = null;
+    }
+
+    function checkDndLevel() {
+      const slots = document.querySelectorAll('.dnd-slot');
+      let correct = 0;
+      slots.forEach(slot => {
+        const card = slot.querySelector('.dnd-card');
+        if (card) {
+          clearCardClasses(card);
+          if (card.dataset.match === slot.dataset.expected) {
+            card.classList.add('border-emerald-500', 'bg-emerald-50');
+            correct++;
+          } else {
+            card.classList.add('border-rose-500', 'bg-rose-50');
+          }
+        }
+      });
+      const pct = Math.round((correct / slots.length) * 100);
+      document.getElementById('hdr-dnd').textContent = `${pct}%`;
+      document.getElementById('dnd-status').innerHTML = correct === slots.length
+        ? `<span class="text-emerald-700">🎉 Бездоганно! ${correct}/${slots.length} правильних пар (${pct}%).</span>`
+        : `Правильно: <strong>${correct} з ${slots.length}</strong> (${pct}%). Помилкові картки підсвічено червоним.`;
+    }
+
+    // ============== ІНІЦІАЛІЗАЦІЯ ==============
+    window.onload = () => {
+      renderTrainer();
+      updateSim();
+      resetDndLevel();
+      document.getElementById('t-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') checkTrainer();
+      });
+    };
+  </script>
+</body>
+</html>
